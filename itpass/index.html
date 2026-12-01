@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ITパスポート模擬試験</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm exam room, encouraging but serious
+   IDEA: an answer sheet and a test booklet side by side
+   PICTURE: the question card itself, with the answer-sheet grid (marks + review flags) beside it
+   COLOUR and TYPE: paper white + lavender #7d55d6 lead, pink for flags/wrong; M PLUS Rounded titles, Noto Sans JP body
+   LAYOUT: modest title, then the working exam; stacks below 860px */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5fb,#17121c);--paper:light-dark(#fff,#211a29);--ink:light-dark(#231b2e,#f2edf9);--mute:light-dark(#6a5f7b,#b5a9c7);--lav:light-dark(#7d55d6,#b896ff);--lavbg:light-dark(#efe8fd,#2c2340);--line:light-dark(#ddd3f0,#3d3150);--pink:light-dark(#c2417f,#ef8cc0);--pinkbg:light-dark(#fde9f2,#3a2030);--ok:light-dark(#2f7d5b,#7fd3ad);--okbg:light-dark(#e4f5ec,#1c3329)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"M PLUS Rounded 1c",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,36px)}h2{font-size:22px}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.main{background:var(--lav);border-color:var(--lav);color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,26px)}
+.hidden{display:none!important}
+/* start */
+.start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;margin-top:16px}
+.opt{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:120px}.seg button[aria-pressed=true]{background:var(--lav);color:#fff;font-weight:700}
+.lbl{font-weight:700;font-size:15px;margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.fact{background:var(--lavbg);border-radius:14px;padding:10px 12px}.fact b{display:block;font-family:"M PLUS Rounded 1c";font-size:24px;color:var(--lav);line-height:1.2}.fact span{font-size:13px;color:var(--mute)}
+.hist li{font-size:14px;margin:4px 0}
+/* exam */
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:14px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:8px;padding:2px 10px;background:var(--lavbg);color:var(--lav)}
+.timer{font-family:"M PLUS Rounded 1c";font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}.timer.low{color:var(--pink)}
+.qtext{font-size:17px;margin:8px 0 16px;white-space:pre-line}
+.choices{display:grid;gap:10px}
+.ch{display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:52px;padding:12px 14px;line-height:1.5;height:auto}
+.ch .k{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.ch[aria-pressed=true]{border-color:var(--lav);background:var(--lavbg)}.ch[aria-pressed=true] .k{background:var(--lav);border-color:var(--lav);color:#fff}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:18px}
+.flag[aria-pressed=true]{background:var(--pinkbg);border-color:var(--pink);color:var(--pink);font-weight:700}
+.sheet h2{font-size:17px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cell{min-height:40px;padding:0;border-radius:10px;font-size:14px;position:relative}
+.cell.ans{background:var(--lavbg);border-color:var(--lav);color:var(--lav);font-weight:700}
+.cell.cur{outline:2px solid var(--ink);outline-offset:1px}
+.cell.fl::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--pink)}
+.legend{font-size:13px;color:var(--mute);margin:10px 0;display:flex;gap:12px;flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.count{font-size:14px;margin:8px 0 12px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:10}
+.modal .card{max-width:440px;width:100%}
+/* result */
+.res{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;margin-top:14px}
+.score{font-family:"M PLUS Rounded 1c";font-size:clamp(56px,9vw,88px);color:var(--lav);line-height:1}
+.score small{font-size:22px;color:var(--mute)}
+.verdict{display:inline-block;margin-top:10px;font-weight:700;border-radius:99px;padding:4px 14px}
+.verdict.ok{background:var(--okbg);color:var(--ok)}.verdict.ng{background:var(--pinkbg);color:var(--pink)}
+.fld{margin:12px 0}.fld .top{display:flex;justify-content:space-between;font-size:15px}
+.track{height:12px;border-radius:99px;background:var(--lavbg);position:relative;overflow:hidden;margin-top:4px}
+.fill{height:100%;background:var(--lav);border-radius:99px}
+.line30{position:absolute;top:0;bottom:0;left:30%;width:2px;background:var(--ink);opacity:.35}
+.note{font-size:13px;color:var(--mute)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.filters button[aria-pressed=true]{background:var(--lav);color:#fff;border-color:var(--lav)}
+.rv{border-top:1px dashed var(--line);padding:14px 0}
+.rv .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.mk{font-weight:700;border-radius:8px;padding:1px 9px;font-size:13px}.mk.o{background:var(--okbg);color:var(--ok)}.mk.x{background:var(--pinkbg);color:var(--pink)}.mk.f{background:var(--pinkbg);color:var(--pink)}
+.rv .q{margin:6px 0;white-space:pre-line}#dBody .rv .e{font-size:15px;background:var(--lavbg);border-radius:12px;padding:10px 12px;margin-top:6px}.rv .a{font-size:15px}.rv .e{font-size:15px;background:var(--lavbg);border-radius:12px;padding:10px 12px;margin-top:6px}
+footer{font-size:13px;color:var(--mute)}
+.daily{grid-column:1/-1;display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--lav);border-color:var(--lav);color:#fff}
+.daily h2{color:#fff}.daily p{margin:4px 0 0;font-size:15px;opacity:.92}
+.daily .streak{font-family:"M PLUS Rounded 1c";font-size:40px;line-height:1}.daily .streak small{font-size:15px;margin-left:4px}
+.daily button.main{background:#fff;color:var(--lav);border-color:#fff}
+.dwrap{max-width:760px;margin:14px auto 0}
+.prac{grid-column:1/-1}.pbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.pbtns button{height:auto;padding:12px;text-align:left;line-height:1.35}.pbtns b{display:block;font-size:16px}.pbtns span{font-size:13px;color:var(--mute)}
+.pbtns button.wk{border-color:var(--pink)}.pbtns button.wk b{color:var(--pink)}
+.ana{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}.ana .wide{grid-column:1/-1}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fig{position:relative;height:220px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.line60{position:absolute;top:0;bottom:0;left:60%;width:2px;background:var(--ink);opacity:.35}
+.miss{display:flex;gap:10px;align-items:baseline;border-top:1px dashed var(--line);padding:10px 0;font-size:15px}.miss .cnt{flex:none;font-weight:700;color:var(--pink);white-space:nowrap}
+@media(max-width:860px){.pbtns,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ana{grid-template-columns:minmax(0,1fr)}}
+.ch.right{border-color:var(--ok);background:var(--okbg)}.ch.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch.wrong{border-color:var(--pink);background:var(--pinkbg)}.ch.wrong .k{background:var(--pink);border-color:var(--pink);color:#fff}
+.ch:disabled{opacity:1;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:99px;background:var(--line)}.dots i.o{background:var(--ok)}.dots i.x{background:var(--pink)}.dots i.c{background:var(--lav)}
+@media(max-width:860px){.start,.exam,.res{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(8,minmax(0,1fr))}.facts{grid-template-columns:repeat(3,minmax(0,1fr))}.seg button{min-width:0;flex:1}.seg{width:100%}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .6s ease}}
+</style></head><body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>ITパスポート模擬試験</h1>
+<p class="sub">本番と同じ100問・120分の模擬試験と、毎日の「きょうの10問」。すべてオリジナル問題です。時間制限あり／なしを選べて、「あとで見直す」チェックもつけられます。</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section id="vStart" class="start">
+<div class="card daily"><div><h2>きょうの10問</h2><p id="dMsg">毎日ちがう10問を、時間を気にせず1問ずつ。答えるとすぐに解説が出ます。</p></div><div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div><div class="streak" id="dStreak">0<small>日連続</small></div></div><button id="bDaily" class="main">きょうの10問をはじめる</button></div></div>
+<div class="card">
+<h2>試験の設定</h2>
+<div class="lbl">時間制限</div>
+<div class="seg" role="group" aria-label="時間制限"><button id="tOn" aria-pressed="true">あり（<span id="limMin"></span>分）</button><button id="tOff" aria-pressed="false">なし</button></div>
+<div class="lbl" style="margin-top:14px">出題の順番</div>
+<div class="seg" role="group" aria-label="出題の順番"><button id="oFix" aria-pressed="true">分野の順</button><button id="oRnd" aria-pressed="false">シャッフル</button></div>
+<div class="opt" style="margin-top:20px"><button id="bStart" class="main">試験をはじめる</button><button id="bResume" class="hidden">つづきから</button></div>
+<p class="note">時間制限ありは、本番と同じ100問・120分です。「まちがいだけ解きなおす」ときは、1問あたり1.2分で計算します。</p>
+</div>
+<div class="card">
+<h2>この模擬試験について</h2>
+<div class="facts"><div class="fact"><b id="nAll"></b><span>問題数</span></div><div class="fact"><b>60%</b><span>総合のめやす</span></div><div class="fact"><b>30%</b><span>各分野のめやす</span></div></div>
+<p style="margin:0 0 8px;font-size:15px">本番は、総合で1000点中600点以上、かつ3分野それぞれ300点以上で合格です。ここでは正答率で、そのめやすと比べます。</p>
+<div class="lbl">これまでの結果</div>
+<ul class="hist" id="hist"><li class="note">まだありません</li></ul>
+</div>
+<div class="card prac">
+<div class="bar" style="margin:0"><h2>分野・苦手をしぼって練習</h2><button id="bStats">📊 成績の分析を見る</button></div>
+<p class="note" style="margin:4px 0 0">上の「時間制限」と「出題の順番」の設定が使われます（時間は1問1.2分で計算）。</p>
+<div class="pbtns" id="pbtns"></div>
+</div>
+</section>
+
+<section id="vExam" class="exam hidden">
+<div class="card">
+<div class="bar"><div><span class="tag" id="qField"></span> <span id="qNo" style="font-weight:700;margin-left:6px"></span></div><div class="timer" id="timer" aria-live="off"></div></div>
+<div class="qtext" id="qText"></div>
+<div class="choices" id="choices"></div>
+<div class="nav"><button id="bPrev">← 前へ</button><button id="bFlag" class="flag" aria-pressed="false">🚩 あとで見直す</button><button id="bNext" class="main">次へ →</button></div>
+</div>
+<aside class="card sheet">
+<h2>解答用紙</h2>
+<div class="grid" id="grid"></div>
+<div class="legend"><span><span class="dot" style="background:var(--lav)"></span>解答ずみ</span><span><span class="dot" style="background:var(--pink)"></span>見直しチェック</span></div>
+<div class="count" id="count"></div>
+<div class="opt" style="margin:0"><button id="bFlagOnly">見直しの問題へ</button><button id="bEnd" class="main">試験を終了</button></div>
+</aside>
+</section>
+
+<section id="vDaily" class="hidden"><div class="dwrap"><div class="card">
+<div class="bar"><div><span class="tag" id="dField"></span> <span id="dNo" style="font-weight:700;margin-left:6px"></span></div><div class="dots" id="dDots" aria-hidden="true"></div></div>
+<div id="dBody"></div>
+</div></div></section>
+
+<section id="vStats" class="hidden"><div class="ana" id="ana"></div></section>
+
+<section id="vResult" class="res hidden">
+<div class="card">
+<h2>結果</h2>
+<div style="margin-top:12px" class="score" id="rScore"></div>
+<span class="verdict" id="rVerdict"></span>
+<p class="note" id="rTime" style="margin:10px 0 0"></p>
+<div id="rFields" style="margin-top:14px"></div>
+<p class="note">細い線は各分野のめやす（30%）です。実際の試験の点数は、問題ごとの配点で決まるので、正答率とは少しちがいます。</p>
+<div class="opt"><button id="bRetryWrong" class="main">まちがいだけ解きなおす</button><button id="bRetryAll">もう一度はじめから</button><button id="bHome">設定にもどる</button></div>
+</div>
+<div class="card">
+<h2>解説</h2>
+<div class="filters" role="group" aria-label="表示する問題"><button data-f="all" aria-pressed="true">すべて</button><button data-f="x" aria-pressed="false">まちがい</button><button data-f="fl" aria-pressed="false">試験中に🚩した問題</button></div>
+<div id="review"></div>
+</div>
+</section>
+
+</div></main>
+
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="card"><h2 id="mTitle">試験を終了しますか？</h2><p id="mBody" style="margin:10px 0 16px"></p><div class="opt" style="margin:0"><button id="mNo">もどる</button><button id="mYes" class="main">終了して採点</button></div></div></div>
+
+<footer class="band" style="padding-top:0"><div class="wrap">問題はすべてこのサイトのオリジナルで、実際の試験問題ではありません。ITパスポート試験の実施元（IPA）とは関係のない、非公式の練習サイトです。解答や結果は、このブラウザの中だけに保存されます。</div></footer>
+
+<script>
+{
+const F={s:'ストラテジ',m:'マネジメント',t:'テクノロジ'};
+// [field, question, choices, answerIndex, explanation]
+const Q=[
+['s','ある企業の当期純利益が200万円、自己資本が4,000万円、総資産が1億円のとき、ROE（自己資本利益率）はいくらか。',['2%','5%','20%','50%'],1,'ROE＝当期純利益÷自己資本。200万÷4,000万＝0.05で5%です。総資産で割るのはROA（総資産利益率）です。'],
+['s','売上高1,000万円、変動費600万円、固定費300万円の企業の損益分岐点売上高はいくらか。',['500万円','750万円','900万円','1,000万円'],1,'変動費率＝600÷1,000＝0.6。損益分岐点売上高＝固定費÷（1－変動費率）＝300÷0.4＝750万円です。'],
+['s','SWOT分析で「機会（Opportunity）」にあたるものはどれか。',['自社の高い技術力','競合他社の新規参入','規制緩和によって新しい市場が生まれる','社内の人材不足'],2,'機会と脅威は「外部環境」、強みと弱みは「内部環境」です。規制緩和で市場が生まれるのは、外部のプラス要因なので機会です。'],
+['s','PPM（プロダクトポートフォリオマネジメント）で、市場成長率が低く、市場占有率が高い事業はどれか。',['花形','金のなる木','問題児','負け犬'],1,'金のなる木は、成長率が低いので投資が少なくてすみ、シェアが高いので安定して稼げる事業です。花形は成長率もシェアも高い事業です。'],
+['s','権利の発生に、出願や登録の手続きが必要ないものはどれか。',['特許権','実用新案権','意匠権','著作権'],3,'著作権は、作品を創作した時点で自動的に発生します（無方式主義）。特許権・実用新案権・意匠権は、特許庁への出願と登録が必要です。'],
+['s','個人情報保護法の「要配慮個人情報」にあたるものはどれか。',['氏名','メールアドレス','病歴','商品の購入履歴'],2,'要配慮個人情報は、人種・信条・病歴・犯罪の経歴など、不当な差別や偏見につながるおそれがある情報です。取得には原則として本人の同意が必要です。'],
+['s','不正競争防止法で「営業秘密」として保護されるための要件に含まれないものはどれか。',['秘密として管理されている','事業活動に有用である','公然と知られていない','特許庁に登録されている'],3,'営業秘密の3要件は「秘密管理性」「有用性」「非公知性」です。登録は必要ありません。'],
+['s','労働者派遣で、派遣労働者に業務の指揮命令を行うのは誰か。',['派遣元','派遣先','派遣労働者本人','公共職業安定所'],1,'派遣では、雇用契約は派遣元と結び、仕事の指揮命令は派遣先が行います。請負では、発注者は請負先の労働者に直接指揮命令できません。'],
+['s','パソコンで行う定型的な事務作業を、ソフトウェアのロボットに自動で実行させる仕組みはどれか。',['RPA','ERP','CRM','BPO'],0,'RPA（Robotic Process Automation）です。ERPは経営資源の統合管理、CRMは顧客関係の管理、BPOは業務プロセスの外部委託です。'],
+['s','企業全体の経営資源（ヒト・モノ・カネ・情報）を一元管理し、業務を統合して効率化するための考え方やシステムはどれか。',['SCM','SFA','ERP','CRM'],2,'ERP（Enterprise Resource Planning）です。SCMは供給の流れ全体の最適化、SFAは営業活動の支援、CRMは顧客との関係づくりです。'],
+['s','インターネット販売で、売れる数は少ないが品目が非常に多い商品の売上合計が、全体の中で大きな割合を占める現象はどれか。',['ロングテール','パレートの法則','バンドワゴン効果','ネットワーク効果'],0,'ロングテールです。実店舗は棚に限りがあるので売れ筋に絞りますが、ネットでは在庫を多く持てるので、ニッチな商品の売上が積み上がります。'],
+['s','最終的な目標が達成できたかどうかを測る指標はどれか。',['KPI','KGI','CSF','ROI'],1,'KGI（重要目標達成指標）は最終目標の指標、KPI（重要業績評価指標）は途中の過程を測る指標、CSFは成功のために重要な要因です。'],
+['s','項目を件数の多い順に並べた棒グラフと、累積比率の折れ線グラフを組み合わせ、重点的に対策すべき項目を見つけるために使う図はどれか。',['散布図','特性要因図','パレート図','ヒストグラム'],2,'パレート図です。上位の少数の項目で全体の大部分を占めることが多いので、どこから手をつけるべきかがわかります。'],
+['s','生成AIが、事実とは異なる内容を、もっともらしく出力してしまう現象を何というか。',['ハルシネーション','ファインチューニング','プロンプトインジェクション','アノテーション'],0,'ハルシネーション（幻覚）です。生成AIの出力は、根拠となる情報で確かめることが大切です。プロンプトインジェクションは、悪意ある指示で動作を乗っ取る攻撃です。'],
+['s','当期純利益が300万円、総資産が6,000万円、自己資本が2,000万円の企業のROA（総資産利益率）はいくらか。',['5%','15%','20%','30%'],0,'ROA＝当期純利益÷総資産。300万÷6,000万＝0.05で5%です。自己資本で割った15%はROEです。'],
+['s','企業の短期的な支払能力（安全性）を見るために、流動資産を流動負債で割って求める指標はどれか。',['流動比率','売上高利益率','ROE','在庫回転率'],0,'流動比率です。1年以内に現金化できる資産で、1年以内に払う負債をどれだけまかなえるかを見ます。100%を上回っているほど安全性が高いとされます。'],
+['s','ある時点での企業の資産・負債・純資産の状態（財政状態）を表す財務諸表はどれか。',['損益計算書','貸借対照表','キャッシュフロー計算書','株主資本等変動計算書'],1,'貸借対照表（B/S）です。損益計算書（P/L）は一定期間の収益と費用、つまり「どれだけもうかったか」を表します。'],
+['s','3C分析の「3つのC」の組み合わせとして正しいものはどれか。',['顧客・競合・自社','顧客・コスト・利便性','競合・資本・文化','自社・コスト・コミュニケーション'],0,'3C分析は、Customer（顧客・市場）、Competitor（競合）、Company（自社）の3つの視点で環境を分析する手法です。'],
+['s','マーケティングの4Pに含まれないものはどれか。',['Product（製品）','Price（価格）','Promotion（販売促進）','Customer（顧客）'],3,'4PはProduct・Price・Place（流通）・Promotionです。Customerは3C分析の要素で、4Pには含まれません。'],
+['s','優れた業績を上げている他社のやり方を指標にして、自社の業務を比較・改善する手法はどれか。',['ベンチマーキング','アウトソーシング','アライアンス','ブランディング'],0,'ベンチマーキングです。同業他社だけでなく、ほかの業界の優れたやり方を参考にすることもあります。'],
+['s','アンゾフの成長マトリクスで、既存の製品を新しい市場に投入する戦略はどれか。',['市場浸透','市場開拓','製品開発','多角化'],1,'市場開拓です。既存製品×既存市場は市場浸透、新製品×既存市場は製品開発、新製品×新市場は多角化です。'],
+['s','他社がまねできない、自社ならではの中核的な強みを何というか。',['コアコンピタンス','ニッチ戦略','コモディティ化','カニバリゼーション'],0,'コアコンピタンスです。カニバリゼーションは、自社の新商品が自社の既存商品の売上を奪ってしまうことです。'],
+['s','知的財産権のうち、産業財産権に含まれないものはどれか。',['特許権','実用新案権','商標権','著作権'],3,'産業財産権は特許権・実用新案権・意匠権・商標権の4つで、特許庁に出願して登録すると権利が発生します。著作権は登録なしで発生するので、産業財産権には含まれません。'],
+['s','日本の特許権の存続期間は、原則として何年か。',['出願から10年','出願から20年','登録から50年','著作者の死後70年'],1,'特許権は原則として出願から20年です。著作者の死後70年は、著作権の保護期間です。'],
+['s','法定労働時間を超えて労働者に時間外労働をさせるために、使用者と労働者の代表が結び、労働基準監督署に届け出る協定はどれか。',['36協定','就業規則','労働契約','労働者派遣契約'],0,'36（サブロク）協定です。労働基準法第36条にもとづくのでこう呼ばれます。協定を結んでも、時間外労働には上限があります。'],
+['s','業務を行うこと自体を目的とし、成果物を完成させる義務は負わない契約はどれか。',['請負契約','準委任契約','労働者派遣契約','雇用契約'],1,'準委任契約です。請負契約は成果物の完成に責任を負う契約です。どちらの契約でも、発注者は相手の労働者に直接指揮命令はできません。'],
+['s','製品の欠陥によって、生命・身体・財産に損害を受けた場合に、製造業者などの損害賠償責任を定めた法律はどれか。',['製造物責任法（PL法）','消費者契約法','特定商取引法','景品表示法'],0,'製造物責任法（PL法）です。被害者は、製造業者の過失を証明しなくても、製品の欠陥を証明すれば損害賠償を求められます。'],
+['s','他人のIDとパスワードを無断で使って、その人のアカウントにログインする行為を禁止している法律はどれか。',['著作権法','不正アクセス禁止法','個人情報保護法','電子署名法'],1,'不正アクセス禁止法です。実際にログインしなくても、他人のIDやパスワードを本人に無断で第三者に教える行為も禁止されています。'],
+['s','企業が利益を追求するだけでなく、環境や地域社会などに対しても責任を果たすべきだという考え方はどれか。',['CSR','CRM','M&A','IR'],0,'CSR（企業の社会的責任）です。IRは投資家向けの広報活動、M&Aは企業の合併・買収です。'],
+['s','災害や事故が起きたときに、重要な業務を止めない、または早く再開するための計画はどれか。',['BCP','BPR','BPO','BYOD'],0,'BCP（事業継続計画）です。BPRは業務プロセスを根本から作り直すこと、BYODは個人の端末を業務に使うことです。'],
+['s','ソフトウェアをインストールせず、アプリケーションの機能をインターネット経由でサービスとして利用する形態はどれか。',['SaaS','PaaS','IaaS','オンプレミス'],0,'SaaSです。PaaSはアプリケーションを動かす基盤、IaaSはサーバなどのインフラを提供します。オンプレミスは自社で機器を持って運用する形態です。'],
+['s','現実世界の設備や環境の状態をデータで集めて仮想空間に再現し、シミュレーションや予測に活用する技術はどれか。',['デジタルツイン','メタバース','AR（拡張現実）','RPA'],0,'デジタルツインです。工場の設備を仮想空間に再現して、故障の予測や生産の改善に使うなどの例があります。'],
+['s','デジタル技術を活用して、ビジネスモデルや組織、企業文化まで変革し、競争上の優位を確立することを何というか。',['DX（デジタルトランスフォーメーション）','OJT','M&A','アウトソーシング'],0,'DXです。紙をデジタルにするだけでなく、デジタル技術で仕事のやり方や価値の生み出し方そのものを変えることを指します。'],
+['s','ブレーンストーミングの進め方として、適切なものはどれか。',['出た意見はその場で評価して絞り込む','質より量を重視して、多くのアイデアを出す','実現できそうな意見だけを出す','役職の高い人から順に発言する'],1,'ブレーンストーミングでは「批判しない」「自由に発言する」「質より量」「ほかの人のアイデアに便乗してよい」が基本のルールです。'],
+['s','基本的な機能やサービスは無料で提供し、より高度な機能や追加サービスを有料にして収益を得るビジネスモデルはどれか。',['フリーミアム','サブスクリプション','ロイヤルティ','レベニューシェア'],0,'フリーミアムです。無料で多くの人に使ってもらい、その一部の人に有料版を使ってもらって収益を得ます。サブスクリプションは、定額料金で一定期間利用できる形です。'],
+['m','プロジェクトの作業を、成果物を基準に階層的に細かく分解して整理した図はどれか。',['WBS','ガントチャート','アローダイアグラム','パレート図'],0,'WBS（Work Breakdown Structure）です。作業を管理できる大きさまで分解して、抜けや漏れを防ぎます。ガントチャートは作業の日程を横棒で表した図です。'],
+['m','作業Aのあとに、作業Bと作業Cを並行して行い、BとCの両方が終わってから作業Dを行う。所要日数がA：3日、B：4日、C：6日、D：2日のとき、全体の最短の所要日数は何日か。',['9日','11日','13日','15日'],1,'A→B→Dは9日、A→C→Dは11日です。Dは両方が終わるのを待つので、長いほうの11日が最短の所要日数です。この一番長い経路をクリティカルパスといいます。'],
+['m','ITサービスの提供者と利用者の間で、サービスの内容や品質の目標（稼働率や復旧時間など）を合意して文書にしたものはどれか。',['SLA','NDA','RFP','SLM'],0,'SLA（サービスレベル合意書）です。SLMはSLAを守るための管理活動、NDAは秘密保持契約、RFPは提案依頼書です。'],
+['m','システム監査人に求められることとして、最も重要なものはどれか。',['監査対象の業務を担当した経験がある','監査対象から独立した立場にある','監査対象のシステムを開発した','監査対象部門の責任者である'],1,'監査人は、客観的に評価するために、監査対象から独立していることが求められます。自分で作ったものを自分で監査すると、公正な判断ができません。'],
+['m','短い期間の開発をくり返して、動くソフトウェアを少しずつ作り、変化に柔軟に対応する開発手法はどれか。',['ウォーターフォールモデル','アジャイル開発','リバースエンジニアリング','ソフトウェア保守'],1,'アジャイル開発です。代表的な手法にスクラムがあり、スプリントと呼ばれる短い期間をくり返します。ウォーターフォールは工程を順番に一度ずつ進める手法です。'],
+['m','プログラムの内部構造は考えずに、入力と出力の関係に注目して、仕様どおりに動くかを確かめるテストはどれか。',['ホワイトボックステスト','ブラックボックステスト','回帰テスト','負荷テスト'],1,'ブラックボックステストです。中身を箱の中と見立てて見ずに、入力に対して正しい出力が出るかを確かめます。ホワイトボックステストは内部の処理の流れを確かめます。'],
+['m','不正や誤りを防ぐために、取引の申請と承認を別の担当者が行うようにする考え方はどれか。',['職務分掌','ジョブローテーション','ワークシェアリング','権限委譲'],0,'職務分掌です。1人に権限を集中させないことで、不正や誤りが起きにくくなります。内部統制の基本的な考え方です。'],
+['m','ITサービスマネジメントにおける、インシデント管理の主な目的はどれか。',['インシデントの根本原因を突き止めて取り除く','中断したサービスをできるだけ早く回復させる','システムの変更を安全に行う','サービスの料金を決める'],1,'インシデント管理は、まずサービスを早く元に戻すことが目的です。根本原因を突き止めて再発を防ぐのは「問題管理」の役割です。'],
+['m','プロジェクトに参加する人や、プロジェクトの結果によって影響を受ける個人や組織をまとめて何というか。',['ステークホルダー','プロジェクトマネージャ','スポンサー','ベンダー'],0,'ステークホルダー（利害関係者）です。発注者や利用者、開発メンバーだけでなく、プロジェクトの影響を受ける人も含みます。'],
+['m','作業ごとの予定と実績を、横棒で時間の流れに沿って表した図はどれか。',['ガントチャート','WBS','パレート図','管理図'],0,'ガントチャートです。どの作業がいつからいつまでか、遅れていないかが、ひと目でわかります。'],
+['m','プロジェクトのリスクへの対応のうち、保険をかけて損失の負担を第三者に移すものはどれか。',['回避','転嫁','軽減','受容'],1,'転嫁（移転）です。回避はリスクの原因を取り除くこと、軽減は起きる確率や影響を小さくすること、受容は対策をせずに受け入れることです。'],
+['m','システム開発の工程のうち、最初に行うものはどれか。',['要件定義','システム設計','プログラミング','テスト'],0,'要件定義です。利用者が何をしたいのか、システムに必要な機能は何かを最初に決めます。ここがあいまいだと、あとの工程で手戻りが大きくなります。'],
+['m','プログラムを構成する最小単位（モジュール）ごとに、正しく動くかを確かめるテストはどれか。',['単体テスト','結合テスト','システムテスト','受入れテスト'],0,'単体テストです。そのあと、モジュールを組み合わせて結合テスト、システム全体でシステムテストを行います。'],
+['m','開発したシステムが要件どおりかを、発注者（利用者）側が確かめるテストはどれか。',['単体テスト','結合テスト','回帰テスト','受入れテスト'],3,'受入れテストです。発注者が実際の業務で使えるかを確かめて、問題がなければシステムを受け入れます。'],
+['m','開発担当と運用担当が密に連携・協力して、システムの開発から運用までを素早く、くり返し行う考え方はどれか。',['DevOps','ウォーターフォールモデル','リバースエンジニアリング','ITIL'],0,'DevOpsです。Development（開発）とOperations（運用）を組み合わせた言葉です。'],
+['m','ITサービスマネジメントの成功事例（ベストプラクティス）をまとめた書籍群はどれか。',['ITIL','PMBOK','SLA','COBIT'],0,'ITILです。PMBOKはプロジェクトマネジメントの知識体系、COBITはITガバナンスのフレームワークです。'],
+['m','同じ障害がくり返し起きないように、根本原因を調べて対策を行うITサービスマネジメントのプロセスはどれか。',['インシデント管理','問題管理','変更管理','サービスレベル管理'],1,'問題管理です。インシデント管理は、まずサービスを早く元に戻すことを目的にします。'],
+['m','停電が起きたときに、コンピュータに一時的に電力を供給する装置はどれか。',['UPS','ルータ','NAS','ハブ'],0,'UPS（無停電電源装置）です。停電の間にデータを保存して、安全にシステムを止める時間をかせげます。'],
+['m','システム監査で問題が見つかった場合に、システム監査人が行うこととして適切なものはどれか。',['監査人が自分でシステムを修正する','改善を勧告する','担当者を処分する','監査を中止する'],1,'システム監査人は、問題点を指摘し、改善を勧告します。修正を行うのは監査対象の部門です。'],
+['m','プロジェクトで作る成果物と、そのために必要な作業の範囲を何というか。',['スコープ','マイルストーン','クリティカルパス','ベースライン'],0,'スコープです。スコープがあいまいだと、作業がどんどん増えて、スケジュールやコストに影響します。'],
+['t','10進数の13を2進数で表したものはどれか。',['1011','1101','1110','1001'],1,'13＝8＋4＋1なので、8・4・2・1の位が「1・1・0・1」で1101です。'],
+['t','2つの入力の値が異なるときだけ出力が1になる論理演算はどれか。',['AND（論理積）','OR（論理和）','XOR（排他的論理和）','NOT（否定）'],2,'XORです。入力が0と1、または1と0のときに1になり、両方同じなら0になります。'],
+['t','電源を切っても記憶した内容が消えないメモリはどれか。',['DRAM','SRAM','フラッシュメモリ','キャッシュメモリ'],2,'フラッシュメモリは不揮発性で、SSDやUSBメモリに使われます。DRAMとSRAMは電源を切ると内容が消える揮発性メモリです。'],
+['t','8ビットで表せる値は何通りか。',['8通り','16通り','128通り','256通り'],3,'1ビットで2通りなので、8ビットでは2の8乗で256通りです。'],
+['t','IPv4のIPアドレスの長さは何ビットか。',['16ビット','32ビット','64ビット','128ビット'],1,'IPv4は32ビットで、約43億通りです。足りなくなったため、128ビットのIPv6が使われるようになりました。'],
+['t','ドメイン名とIPアドレスを対応づける仕組みはどれか。',['DHCP','DNS','NAT','SMTP'],1,'DNSです。「example.com」のような名前から、通信に使うIPアドレスを調べます。DHCPはIPアドレスを自動で割り当てる仕組みです。'],
+['t','WebブラウザとWebサーバの間の通信を暗号化するために使われるプロトコルはどれか。',['DHCP','SMTP','TLS','NTP'],2,'TLSです。HTTPSはHTTPをTLSで暗号化したものです。SMTPはメール送信、NTPは時刻合わせのプロトコルです。'],
+['t','AさんがBさんに、公開鍵暗号方式で暗号化したデータを送る。暗号化に使う鍵はどれか。',['Aさんの公開鍵','Aさんの秘密鍵','Bさんの公開鍵','Bさんの秘密鍵'],2,'受け取る人（Bさん）の公開鍵で暗号化します。復号できるのは、Bさんだけが持つ秘密鍵です。'],
+['t','デジタル署名によって確認できることはどれか。',['データの内容が第三者に読まれていない','送信者が本人であり、データが改ざんされていない','データが確実に相手に届いた','データにウイルスが含まれていない'],1,'デジタル署名で確認できるのは、本人が送ったこと（なりすましでない）と、途中で改ざんされていないことです。内容を読まれないようにするのは暗号化の役割です。'],
+['t','実在する企業などを装ったメールで偽のWebサイトに誘導し、IDやパスワードを入力させてだまし取る攻撃はどれか。',['フィッシング','DoS攻撃','SQLインジェクション','ブルートフォース攻撃'],0,'フィッシングです。メールのリンクから開かず、ブックマークや公式アプリからアクセスするのが対策です。'],
+['t','パソコンやサーバのデータを勝手に暗号化し、元に戻すことと引き換えに金銭を要求するマルウェアはどれか。',['スパイウェア','ランサムウェア','アドウェア','ワーム'],1,'ランサムウェアです。対策として、ネットワークから切り離したバックアップを取っておくことが重要です。'],
+['t','多要素認証の例として、適切なものはどれか。',['パスワードを2回入力する','パスワードと秘密の質問の答えを入力する','パスワードと、スマートフォンに届いた確認コードを入力する','長くて複雑なパスワードを使う'],2,'多要素認証は「知っているもの」「持っているもの」「本人の身体の特徴」のうち、異なる種類を組み合わせます。パスワード（知識）とスマートフォン（所持）は別の種類です。パスワードと秘密の質問は、どちらも知識なので多要素ではありません。'],
+['t','差分バックアップで保存するデータはどれか。',['すべてのデータ','前回のフルバックアップ以降に変更されたデータ','前回のバックアップ（種類を問わない）以降に変更されたデータ','変更されていないデータ'],1,'差分バックアップは、前回のフルバックアップ以降の変更をすべて保存します。前回のバックアップ以降の変更だけを保存するのは、増分バックアップです。'],
+['t','関係データベースで、表の中の行を一意に識別するための項目はどれか。',['外部キー','主キー','インデックス','ビュー'],1,'主キーです。同じ値が重複せず、空（NULL）にもできません。外部キーは、ほかの表の主キーを参照して表どうしを関連づける項目です。'],
+['t','2台のディスクに同じデータを書き込むことで、1台が故障してもデータを失わないようにするRAIDはどれか。',['RAID0','RAID1','RAID5','RAID6'],1,'RAID1（ミラーリング）です。RAID0はデータを分散して高速化する方式で、冗長性はありません。'],
+['t','稼働率0.9の装置を2台直列につないだシステム全体の稼働率はいくらか。',['0.81','0.9','0.95','0.99'],0,'直列では、両方が動いているときだけシステムが動くので、0.9×0.9＝0.81です。並列なら1－（1－0.9）×（1－0.9）＝0.99になります。'],
+['t','ソースコードが公開され、利用・改変・再配布が認められているソフトウェアはどれか。',['シェアウェア','フリーウェア','OSS（オープンソースソフトウェア）','パッケージソフトウェア'],2,'OSSです。ライセンスの条件を守れば、だれでも使ったり改良したりできます。フリーウェアは無料ですが、ソースコードが公開されているとは限りません。'],
+['t','正解のラベルがついたデータを使って学習させる、機械学習の手法はどれか。',['教師あり学習','教師なし学習','強化学習','転移学習'],0,'教師あり学習です。たとえば「この画像はねこ」という正解つきデータで学習します。教師なし学習は正解なしでデータの特徴を見つけ、強化学習は試行錯誤で報酬を最大にする行動を学びます。'],
+['t','16進数の「1F」を10進数で表したものはどれか。',['15','25','31','115'],2,'16の位が1、1の位がF（15）なので、16×1＋15＝31です。'],
+['t','MTBF（平均故障間隔）が90時間、MTTR（平均修理時間）が10時間の装置の稼働率はいくらか。',['0.1','0.8','0.9','0.99'],2,'稼働率＝MTBF÷（MTBF＋MTTR）＝90÷（90＋10）＝0.9です。'],
+['t','横1,000画素、縦800画素で、1画素あたり3バイトで表す画像のデータ量はいくらか。ここで、1Mバイト＝1,000,000バイトとする。',['0.8Mバイト','2.4Mバイト','3Mバイト','24Mバイト'],1,'1,000×800＝800,000画素。×3バイトで2,400,000バイト＝2.4Mバイトです。'],
+['t','CPUと主記憶装置の間に置き、速度の差をうめて処理を速くするための記憶装置はどれか。',['キャッシュメモリ','SSD','HDD','光ディスク'],0,'キャッシュメモリです。よく使うデータを高速なメモリに置いておくことで、遅い主記憶へのアクセスを減らします。'],
+['t','マウスやワイヤレスイヤホンなどを、近距離の無線で接続するための規格はどれか。',['Bluetooth','HDMI','LTE','IrDA'],0,'Bluetoothです。HDMIは映像と音声の有線の規格、IrDAは赤外線の規格です。'],
+['t','OSが、複数のプログラムを短い時間で切り替えながら実行し、同時に動いているように見せる機能はどれか。',['マルチタスク','仮想記憶','デュアルシステム','スプーリング'],0,'マルチタスクです。仮想記憶は、補助記憶装置を使って主記憶より大きな記憶領域を使えるようにする仕組みです。'],
+['t','表計算ソフトで、数式をほかのセルにコピーしても、参照するセルが変わらない参照方法はどれか。',['相対参照','絶対参照','循環参照','複合参照'],1,'絶対参照です。「$A$1」のように$をつけて固定します。相対参照はコピー先に合わせて参照するセルがずれます。'],
+['t','最後に入れたデータを、最初に取り出すデータ構造はどれか。',['スタック','キュー','配列','木構造'],0,'スタック（後入れ先出し：LIFO）です。キューは、最初に入れたデータを最初に取り出す（先入れ先出し：FIFO）構造です。'],
+['t','小さい順に並んだデータで、真ん中の値と比べて探す範囲を半分ずつにしぼりこむ探索方法はどれか。',['線形探索','二分探索','ハッシュ探索','幅優先探索'],1,'二分探索です。データが整列されていることが条件です。線形探索は先頭から1つずつ順に調べる方法です。'],
+['t','関係データベースで、データの重複をなくし、更新したときに矛盾が起きにくい表に分けることを何というか。',['正規化','排他制御','インデックス','バックアップ'],0,'正規化です。同じデータが何か所にもあると、1か所だけ更新したときに矛盾が起きるので、表を分けて重複をなくします。'],
+['t','データベースのトランザクション処理の途中で障害が起きたとき、処理を始める前の状態に戻すことを何というか。',['コミット','ロールバック','ロールフォワード','チェックポイント'],1,'ロールバックです。コミットは処理を確定すること、ロールフォワードは記録をもとに障害の直前まで処理をやり直すことです。'],
+['t','無線LANの通信を暗号化するための規格はどれか。',['WPA3','SSID','MACアドレス','DHCP'],0,'WPA3です。SSIDは無線LANのネットワークを識別する名前です。'],
+['t','ネットワーク機器に、製造時に割り当てられている固有の番号はどれか。',['IPアドレス','MACアドレス','ポート番号','ドメイン名'],1,'MACアドレスです。IPアドレスは、ネットワークにつなぐときに割り当てられる番号です。'],
+['t','ネットワークにつないだパソコンに、IPアドレスなどの設定を自動で割り当てる仕組みはどれか。',['DNS','DHCP','NAT','FTP'],1,'DHCPです。手動で設定しなくても、つなぐだけでIPアドレスが割り当てられます。'],
+['t','メールをサーバに残したまま、パソコンやスマートフォンなど複数の端末で同じメールを読むのに適したプロトコルはどれか。',['SMTP','POP3','IMAP','MIME'],2,'IMAPです。POP3は基本的にメールを端末にダウンロードして読みます。SMTPはメールを送るためのプロトコルです。'],
+['t','Webサイトが、利用者のブラウザにログイン状態などの情報を保存しておくための小さなデータはどれか。',['Cookie','キャッシュ','プラグイン','ブックマーク'],0,'Cookieです。次に同じサイトを開いたときに、ログイン状態や設定を引き継ぐのに使われます。'],
+['t','情報セキュリティの3要素のうち「可用性」の説明はどれか。',['許可された人だけが情報を使える','情報が正確で、改ざんされていない','必要なときに、いつでも情報やシステムを使える','誰がいつ操作したかを追跡できる'],2,'可用性です。許可された人だけが使えるのは機密性、正確で改ざんされていないのは完全性です。'],
+['t','上司やシステム管理者になりすまして電話をかけ、パスワードを聞き出すような手口を何というか。',['ソーシャルエンジニアリング','ブルートフォース攻撃','DoS攻撃','クロスサイトスクリプティング'],0,'ソーシャルエンジニアリングです。技術ではなく、人の心のすきやうっかりを狙う手口です。のぞき見やゴミあさりも含まれます。'],
+['t','社内ネットワークとインターネットの間に置き、決められたルールにもとづいて通信を通したり止めたりする仕組みはどれか。',['ファイアウォール','ルータ','プロキシ','ハブ'],0,'ファイアウォールです。外部からの不正な通信を防ぎます。'],
+['t','Webサーバなど外部に公開するサーバを置くための、社内ネットワークとインターネットの間に設けた区域はどれか。',['DMZ','VPN','LAN','VLAN'],0,'DMZ（非武装地帯）です。公開サーバが攻撃されても、社内ネットワークまで被害が広がりにくくなります。'],
+['t','Webサイトの入力欄に不正な命令文を入力して、データベースのデータを盗んだり書き換えたりする攻撃はどれか。',['SQLインジェクション','フィッシング','DoS攻撃','ゼロデイ攻撃'],0,'SQLインジェクションです。入力された文字を、命令として実行されないように処理することが対策になります。'],
+['t','ソフトウェアの脆弱性が見つかってから、修正プログラムが提供されるまでの間に、その脆弱性を突く攻撃はどれか。',['ゼロデイ攻撃','DoS攻撃','水飲み場型攻撃','辞書攻撃'],0,'ゼロデイ攻撃です。修正プログラムがまだないので防ぎにくく、ほかの対策を組み合わせることが大切です。'],
+['t','指紋や静脈、顔など、本人の身体的な特徴を使って本人確認を行う方法はどれか。',['生体認証','ワンタイムパスワード','シングルサインオン','CAPTCHA'],0,'生体認証（バイオメトリクス認証）です。シングルサインオンは、1回の認証で複数のサービスを使えるようにする仕組みです。'],
+['t','ハッシュ関数の特徴として、適切なものはどれか。',['ハッシュ値から元のデータを求めることは非常に難しい','同じデータでも、毎回ちがうハッシュ値になる','ハッシュ値の長さは、元のデータの長さと同じになる','データを暗号化して、鍵で元に戻せる'],0,'ハッシュ関数は、同じデータからは必ず同じ固定長の値を作り、そこから元のデータを求めることは非常に難しいという特徴があります。改ざんの検知などに使われます。'],
+['t','人間の脳の神経回路をまねたニューラルネットワークを何層にも重ねて、データの特徴を自動で学習する手法はどれか。',['ディープラーニング','エキスパートシステム','ルールベース','回帰分析'],0,'ディープラーニング（深層学習）です。画像認識や音声認識、生成AIなどに使われています。'],
+['t','少ない電力で、数kmから数十kmの広い範囲を通信できる、IoT向けの無線通信方式の総称はどれか。',['LPWA','Bluetooth','NFC','Wi-Fi'],0,'LPWAです。データ量は小さいですが、電池で長期間動かせるので、センサーなどのIoT機器に向いています。NFCは数cmの近距離の通信です。'],
+['t','取引の記録をまとめたデータを鎖のようにつなげて、ネットワーク上の多くの参加者で共有・管理することで、改ざんを難しくする技術はどれか。',['ブロックチェーン','クラウドコンピューティング','ビッグデータ','エッジコンピューティング'],0,'ブロックチェーンです。暗号資産（仮想通貨）の基盤技術として知られています。']
+];
+const KEY='itpass-mock-v2',HK='itpass-hist-v1',KANA=['ア','イ','ウ','エ'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const del=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let cfg={timed:true,shuffle:false},st=null,tick=null,filt='all';
+const limitFor=n=>Math.round(n*1.2*60);
+$('nAll').textContent=Q.length+'問';$('limMin').textContent=Math.round(Q.length*1.2);
+
+function seg(a,b,on){a.setAttribute('aria-pressed',on);b.setAttribute('aria-pressed',!on)}
+$('tOn').onclick=()=>{cfg.timed=true;seg($('tOn'),$('tOff'),true)};
+$('tOff').onclick=()=>{cfg.timed=false;seg($('tOn'),$('tOff'),false)};
+$('oFix').onclick=()=>{cfg.shuffle=false;seg($('oFix'),$('oRnd'),true)};
+$('oRnd').onclick=()=>{cfg.shuffle=true;seg($('oFix'),$('oRnd'),false)};
+
+function show(v){for(const id of['vStart','vExam','vDaily','vStats','vResult'])$(id).classList.toggle('hidden',id!==v);window.scrollTo({top:0})}
+function renderHist(){const h=load(HK,[]);$('hist').innerHTML=h.length?h.slice(0,6).map(r=>`<li>${esc(r.d)}：<b>${r.c}/${r.n}問</b>（${Math.round(r.c/r.n*100)}%）${r.k&&r.k!=='模擬試験'?'・'+esc(r.k):''}${r.t?'・時間あり':'・時間なし'}</li>`).join(''):'<li class="note">まだありません</li>';$('bResume').classList.toggle('hidden',!load(KEY,null))}
+
+function begin(ids,kind){
+ let order=ids.slice();if(cfg.shuffle){for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
+ const perm={};for(const i of order){const a=[0,1,2,3];for(let x=3;x>0;x--){const y=Math.floor(Math.random()*(x+1));[a[x],a[y]]=[a[y],a[x]]}perm[i]=a}
+ st={kind:kind||'模擬試験',order,perm,ans:{},fl:{},cur:0,timed:cfg.timed,limit:limitFor(order.length),used:0,started:Date.now()};
+ save(KEY,st);run();
+}
+function run(){show('vExam');st.started=Date.now()-0;st.base=st.used;startTick();draw()}
+function elapsed(){return st.base+(Date.now()-st.started)/1000}
+function startTick(){clearInterval(tick);tick=setInterval(()=>{st.used=elapsed();drawTimer();if(st.timed&&st.used>=st.limit){finish(true)}else if(Math.floor(st.used)%5===0)save(KEY,st)},500);drawTimer()}
+function drawTimer(){const t=$('timer');if(st.timed){const r=st.limit-st.used;t.textContent='残り '+fmt(r);t.classList.toggle('low',r<300)}else{t.textContent='';t.classList.remove('low')}}
+function draw(){
+ const n=st.order.length,qi=st.order[st.cur],q=Q[qi];
+ $('qField').textContent=F[q[0]];$('qNo').textContent=`問${st.cur+1} / ${n}`;$('qText').textContent=q[1];
+ $('choices').innerHTML=st.perm[qi].map((o,j)=>`<button class="ch" data-i="${o}" aria-pressed="${st.ans[qi]===o}"><span class="k">${KANA[j]}</span><span>${esc(q[2][o])}</span></button>`).join('');
+ $('bFlag').setAttribute('aria-pressed',!!st.fl[qi]);
+ $('bPrev').disabled=st.cur===0;$('bNext').textContent=st.cur===n-1?'解答用紙で確認':'次へ →';
+ $('grid').innerHTML=st.order.map((id,k)=>`<button class="cell${st.ans[id]!==undefined?' ans':''}${st.fl[id]?' fl':''}${k===st.cur?' cur':''}" data-k="${k}" aria-label="問${k+1}${st.ans[id]!==undefined?' 解答ずみ':' 未解答'}${st.fl[id]?' 見直しチェック':''}">${k+1}</button>`).join('');
+ const a=Object.keys(st.ans).length,f=Object.values(st.fl).filter(Boolean).length;
+ $('count').innerHTML=`解答ずみ <b>${a}</b> / ${n}　見直し <b style="color:var(--pink)">${f}</b>`;
+}
+$('choices').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;const qi=st.order[st.cur],i=+b.dataset.i;if(st.ans[qi]===i)delete st.ans[qi];else st.ans[qi]=i;save(KEY,st);draw()};
+$('grid').onclick=e=>{const b=e.target.closest('.cell');if(!b)return;st.cur=+b.dataset.k;draw()};
+$('bPrev').onclick=()=>{if(st.cur>0){st.cur--;draw()}};
+$('bNext').onclick=()=>{if(st.cur<st.order.length-1){st.cur++;draw()}else $('grid').querySelector('.cell').focus()};
+$('bFlag').onclick=()=>{const qi=st.order[st.cur];st.fl[qi]=!st.fl[qi];save(KEY,st);draw()};
+$('bFlagOnly').onclick=()=>{const n=st.order.length;for(let s=1;s<=n;s++){const k=(st.cur+s)%n;if(st.fl[st.order[k]]){st.cur=k;draw();return}}$('count').insertAdjacentHTML('beforeend','<br><span class="note">見直しチェックの問題はありません</span>')};
+document.addEventListener('keydown',e=>{if($('vExam').classList.contains('hidden')||!$('modal').classList.contains('hidden'))return;if(e.target.matches('input,textarea'))return;
+ if(e.key==='ArrowRight')$('bNext').click();else if(e.key==='ArrowLeft')$('bPrev').click();else if('1234'.includes(e.key)&&e.key.length===1){const b=$('choices').children[+e.key-1];b&&b.click()}});
+$('bEnd').onclick=()=>{const n=st.order.length,a=Object.keys(st.ans).length,f=Object.values(st.fl).filter(Boolean).length;
+ $('mBody').textContent=`未解答が${n-a}問、見直しチェックが${f}問あります。`+(n-a||f?'終了すると、もどれません。':'');$('modal').classList.remove('hidden');$('mNo').focus()};
+$('mNo').onclick=()=>$('modal').classList.add('hidden');
+$('mYes').onclick=()=>{$('modal').classList.add('hidden');finish(false)};
+
+function finish(timeUp){
+ clearInterval(tick);st.used=Math.min(elapsed(),st.timed?st.limit:Infinity);
+ const res={kind:st.kind,order:st.order,perm:st.perm,ans:st.ans,fl:st.fl,used:st.used,timed:st.timed,timeUp};
+ st=null;del(KEY);
+ const c=res.order.filter(i=>res.ans[i]===Q[i][3]).length,n=res.order.length;
+ const h=load(HK,[]);const d=new Date();h.unshift({d:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,c,n,t:res.timed,k:res.kind,ts:Date.now()});save(HK,h.slice(0,50));
+ for(const i of res.order)record(i,res.ans[i]===Q[i][3]);
+ if(res.kind==='見直しリスト')for(const i of res.order)setFlag(i,!!res.fl[i]);
+ else for(const i of res.order)if(res.fl[i])setFlag(i,true);
+ window.__res=res;filt='all';for(const b of document.querySelectorAll('.filters button'))b.setAttribute('aria-pressed',b.dataset.f==='all');
+ renderResult();show('vResult');
+}
+function renderResult(){
+ const r=window.__res,n=r.order.length,c=r.order.filter(i=>r.ans[i]===Q[i][3]).length,p=Math.round(c/n*100);
+ $('rScore').innerHTML=`${p}<small>%（${c}/${n}問）</small>`;
+ const per=Object.keys(F).map(k=>{const ids=r.order.filter(i=>Q[i][0]===k);const ok=ids.filter(i=>r.ans[i]===Q[i][3]).length;return{k,ok,n:ids.length,p:ids.length?Math.round(ok/ids.length*100):0}}).filter(x=>x.n);
+ const pass=p>=60&&per.every(x=>x.p>=30);
+ const v=$('rVerdict');v.className='verdict '+(pass?'ok':'ng');v.textContent=pass?'合格ラインをこえています':'合格ラインまで、あと少し';
+ $('rTime').textContent=(r.timeUp?'時間切れで終了しました。':'')+`かかった時間：${fmt(r.used)}`+(r.timed?`（制限 ${fmt(limitFor(n))}）`:'（時間制限なし）');
+ $('rFields').innerHTML=per.map(x=>`<div class="fld"><div class="top"><b>${F[x.k]}</b><span>${x.ok}/${x.n}問・${x.p}%</span></div><div class="track"><div class="fill" style="width:${x.p}%"></div><div class="line30"></div></div></div>`).join('');
+ $('bRetryWrong').disabled=c===n;
+ const list=r.order.map((i,k)=>({i,k})).filter(({i})=>filt==='all'||(filt==='x'&&r.ans[i]!==Q[i][3])||(filt==='fl'&&r.fl[i]));
+ $('review').innerHTML=list.length?list.map(({i,k})=>{const q=Q[i],a=r.ans[i],ok=a===q[3],K=o=>KANA[r.perm[i].indexOf(o)];return`<div class="rv"><div class="h"><b>問${k+1}</b><span class="tag">${F[q[0]]}</span><span class="mk ${ok?'o':'x'}">${ok?'正解':a===undefined?'未解答':'不正解'}</span></div><div class="q">${esc(q[1])}</div><div class="a">正解：<b>${K(q[3])}　${esc(q[2][q[3]])}</b>${!ok&&a!==undefined?`<br>あなたの解答：${K(a)}　${esc(q[2][a])}`:''}</div><div class="e">${esc(q[4])}</div><button class="flag rfl" data-i="${i}" aria-pressed="${flagSet().has(IDS[i])}" style="margin-top:8px">🚩 見直しリストに入れる</button></div>`}).join(''):'<p class="note">あてはまる問題はありません。</p>';
+ for(const b of $('review').querySelectorAll('.rfl'))b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';setFlag(+b.dataset.i,on);b.setAttribute('aria-pressed',on)};
+}
+document.querySelector('.filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;for(const x of document.querySelectorAll('.filters button'))x.setAttribute('aria-pressed',x===b);renderResult()};
+$('bRetryWrong').onclick=()=>{const r=window.__res;begin(r.order.filter(i=>r.ans[i]!==Q[i][3]),'解きなおし')};
+$('bRetryAll').onclick=()=>{const r=window.__res;begin(r.kind==='模擬試験'?Q.map((_,i)=>i):r.order,r.kind)};
+$('bHome').onclick=()=>{renderHist();renderDailyCard();renderPrac();show('vStart')};
+$('bStart').onclick=()=>{del(KEY);begin(Q.map((_,i)=>i))};
+$('bResume').onclick=()=>{const s=load(KEY,null);if(!s)return;st=s;run()};
+// ---- stats
+const SK='itpass-stats-v1';
+const qid=i=>{let h=0;for(const ch of Q[i][1])h=Math.imul(h,31)+ch.charCodeAt(0)|0;return(h>>>0).toString(36)};
+const IDS=Q.map((_,i)=>qid(i));
+function stats(){return load(SK,{})}
+function record(i,ok){const s=stats(),k=IDS[i],x=s[k]||{n:0,c:0,w:0,last:null};x.n++;if(ok)x.c++;else x.w++;x.last=ok?1:0;s[k]=x;save(SK,s)}
+const FK='itpass-flags-v1';
+const flagSet=()=>new Set(load(FK,[]));
+function setFlag(i,on){const f=flagSet();on?f.add(IDS[i]):f.delete(IDS[i]);save(FK,[...f])}
+const flagIds=()=>{const f=flagSet();return Q.map((_,i)=>i).filter(i=>f.has(IDS[i]))};
+const weakIds=()=>{const s=stats();return Q.map((_,i)=>i).filter(i=>s[IDS[i]]&&s[IDS[i]].last===0)};
+function renderPrac(){const w=weakIds();
+ $('pbtns').innerHTML=Object.keys(F).map(k=>`<button data-p="${k}"><b>${F[k]}だけ</b><span>${Q.filter(q=>q[0]===k).length}問</span></button>`).join('')+
+ `<button data-p="flag" class="wk" ${flagIds().length?'':'disabled'}><b>🚩 見直しリスト</b><span>${flagIds().length?flagIds().length+'問（🚩をつけた問題）':'まだありません'}</span></button>`+
+ `<button data-p="weak" class="wk" ${w.length?'':'disabled'}><b>まちがえた問題</b><span>${w.length?w.length+'問（最後にまちがえた問題）':'まだありません'}</span></button>`}
+$('pbtns').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const p=b.dataset.p;del(KEY);
+ if(p==='flag'){begin(flagIds(),'見直しリスト');for(const i of st.order)st.fl[i]=true;save(KEY,st);draw()}
+ else if(p==='weak')begin(weakIds(),'まちがえた問題');else begin(Q.map((_,i)=>i).filter(i=>Q[i][0]===p),F[p]+'だけ')};
+function renderStats(){
+ const s=stats(),h=load(HK,[]).slice().reverse(),dlog=load(DK,{log:{}}).log;
+ const seen=Q.filter((_,i)=>s[IDS[i]]).length,tot=Object.values(s).reduce((a,x)=>a+x.n,0),cor=Object.values(s).reduce((a,x)=>a+x.c,0);
+ const per=Object.keys(F).map(k=>{let n=0,c=0;Q.forEach((q,i)=>{if(q[0]===k&&s[IDS[i]]){n+=s[IDS[i]].n;c+=s[IDS[i]].c}});return{k,n,c,p:n?Math.round(c/n*100):null}});
+ const done=per.filter(x=>x.p!==null),weak=done.length?done.reduce((a,b)=>b.p<a.p?b:a):null;
+ const miss=Q.map((q,i)=>({i,x:s[IDS[i]]})).filter(o=>o.x&&o.x.w>0).sort((a,b)=>b.x.w-a.x.w||a.x.c-b.x.c).slice(0,6);
+ const mocks=h.filter(r=>(r.k||'模擬試験')==='模擬試験');
+ $('ana').innerHTML=`<div class="card wide"><div class="bar" style="margin:0"><h2>成績の分析</h2><button id="sBack">← もどる</button></div>
+ ${tot?`<p style="margin:8px 0 0;font-size:17px">${weak&&weak.p<60?`いちばんの伸びしろは<b style="color:var(--pink)">${F[weak.k]}</b>（正答率${weak.p}%）。この分野だけの練習がおすすめです。`:`どの分野も正答率60%をこえています。このまま模擬試験で本番の練習を続けましょう。`}</p>`:'<p class="note" style="margin:8px 0 0">まだ記録がありません。模擬試験か「きょうの10問」を解くと、ここに分析が出ます。</p>'}
+ <div class="kpis" style="margin-top:14px"><div class="fact"><b>${tot?Math.round(cor/tot*100)+'%':'–'}</b><span>全体の正答率</span></div><div class="fact"><b>${seen}<small style="font-size:15px">/${Q.length}</small></b><span>解いたことのある問題</span></div><div class="fact"><b>${tot}</b><span>のべ解答数</span></div><div class="fact"><b>${streak(dlog)}日</b><span>きょうの10問の連続</span></div></div></div>
+ <div class="card"><h2>分野ごとの正答率</h2>${per.map(x=>`<div class="fld"><div class="top"><b>${F[x.k]}</b><span>${x.p===null?'まだ解いていません':`${x.c}/${x.n}・${x.p}%`}</span></div><div class="track"><div class="fill" style="width:${x.p||0}%"></div><div class="line60"></div></div></div>`).join('')}<p class="note">これまでに解いたすべての答え（模擬試験・練習・きょうの10問）の合計です。細い線は60%です。</p></div>
+ <div class="card"><h2>模擬試験の点数の推移</h2>${mocks.length?`<div class="fig"><svg id="sChart" role="img" aria-label="模擬試験の正答率の推移"></svg></div><p class="note">100問の模擬試験だけを、古い順に並べています。点線は60%です。</p>`:'<p class="note">100問の模擬試験を解くと、ここにグラフが出ます。</p>'}</div>
+ <div class="card wide"><div class="bar" style="margin:0"><h2>よくまちがえる問題</h2>${weakIds().length?`<button id="sWeak" class="main">まちがえた問題を練習（${weakIds().length}問）</button>`:''}</div>
+ ${miss.length?miss.map(o=>`<div class="miss"><span class="cnt">✕ ${o.x.w}回</span><span><span class="tag">${F[Q[o.i][0]]}</span> ${esc(Q[o.i][1])}<br><span class="note">正解：${esc(Q[o.i][2][Q[o.i][3]])}（${o.x.n}回中${o.x.c}回正解）</span></span></div>`).join(''):'<p class="note">まちがえた問題は、まだありません。</p>'}</div>`;
+ $('sBack').onclick=()=>{renderPrac();show('vStart')};
+ if($('sWeak'))$('sWeak').onclick=()=>{del(KEY);begin(weakIds(),'まちがえた問題')};
+ const sv=$('sChart');if(sv){const draw=()=>{const W=sv.clientWidth,H=sv.clientHeight,pl=36,pr=12,pt=12,pb=26,pts=mocks.map((r,j)=>{const x=mocks.length===1?pl+(W-pl-pr)/2:pl+j*(W-pl-pr)/(mocks.length-1);return[x,pt+(1-r.c/r.n)*(H-pt-pb),Math.round(r.c/r.n*100),r.d]});
+  const y=v=>pt+(1-v/100)*(H-pt-pb);
+  sv.innerHTML=[0,50,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}%</text>`).join('')+
+  `<line x1="${pl}" x2="${W-pr}" y1="${y(60)}" y2="${y(60)}" stroke="var(--ink)" stroke-opacity=".4" stroke-dasharray="4 4"/>`+
+  (pts.length>1?`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="var(--lav)" stroke-width="3" stroke-linejoin="round"/>`:'')+
+  pts.map((p,j)=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--lav)"/>`+(j===pts.length-1||W>520?`<text x="${p[0]}" y="${p[1]-10}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${p[2]}%</text>`:'')).join('')};
+  const ro=new ResizeObserver(draw);ro.observe(sv)}
+}
+$('bStats').onclick=()=>{renderStats();show('vStats')};
+// ---- daily 10
+const DK='itpass-daily-v1';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function dayData(){const dl=load(DK,{log:{}});const t=today();if(!dl.cur||dl.cur.date!==t){const r=rng(+t.replace(/-/g,''));const ids=shuf(Q.map((_,i)=>i),r).slice(0,10);const perm={};for(const i of ids)perm[i]=shuf([0,1,2,3],r);dl.cur={date:t,ids,perm,ans:{},pos:0}}return dl}
+function streak(log){let n=0;const d=new Date();if(!log[today()])d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(log[k]===undefined)break;n++;d.setDate(d.getDate()-1)}return n}
+let dl=null;
+function renderDailyCard(){const x=dayData();$('dStreak').innerHTML=streak(x.log)+'<small>日連続</small>';const done=x.log[today()];
+ $('dMsg').textContent=done!==undefined?`きょうはもう解いたよ：10問中${done}問正解。また明日！`:'毎日ちがう10問を、時間を気にせず1問ずつ。答えるとすぐに解説が出ます。🚩をつけると見直しリストに入ります。';
+ $('bDaily').textContent=done!==undefined?'きょうの解説を見なおす':(Object.keys(x.cur.ans).length?'つづきから':'きょうの10問をはじめる')}
+function dailyDraw(){
+ const c=dl.cur,n=c.ids.length;
+ $('dDots').innerHTML=c.ids.map((i,k)=>{const a=c.ans[i];return`<i class="${a===undefined?(k===c.pos?'c':''):(a===Q[i][3]?'o':'x')}"></i>`}).join('');
+ if(c.pos>=n){const ok=c.ids.filter(i=>c.ans[i]===Q[i][3]).length;$('dField').textContent='きょうの結果';$('dNo').textContent='';
+  $('dBody').innerHTML=`<div class="score" style="margin:6px 0">${ok}<small>/ ${n}問正解</small></div><p style="margin:8px 0">🔥 <b>${streak(dl.log)}日連続</b>で続いています。また明日、ちがう10問が出ます。</p>`+
+  c.ids.map((i,k)=>{const q=Q[i],a=c.ans[i],good=a===q[3];return`<div class="rv"><div class="h"><b>${k+1}</b><span class="tag">${F[q[0]]}</span><span class="mk ${good?'o':'x'}">${good?'正解':'不正解'}</span></div><div class="q">${esc(q[1])}</div><div class="a">正解：<b>${esc(q[2][q[3]])}</b>${good?'':`<br>あなたの解答：${esc(q[2][a])}`}</div><div class="e">${esc(q[4])}</div><button class="flag dfl" data-i="${i}" aria-pressed="${flagSet().has(IDS[i])}" style="margin-top:8px">🚩 あとで見直す</button></div>`}).join('')+
+  `<div class="opt" style="margin-top:16px"><button id="dHome" class="main">トップにもどる</button></div>`;
+  for(const b of $('dBody').querySelectorAll('.dfl'))b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';setFlag(+b.dataset.i,on);b.setAttribute('aria-pressed',on)};
+  $('dHome').onclick=()=>{renderHist();renderDailyCard();renderPrac();show('vStart')};return}
+ const i=c.ids[c.pos],q=Q[i],a=c.ans[i],answered=a!==undefined;
+ $('dField').textContent=F[q[0]];$('dNo').textContent=`${c.pos+1} / ${n}`;
+ $('dBody').innerHTML=`<div class="qtext">${esc(q[1])}</div><div class="choices">${c.perm[i].map((o,j)=>{let cls='ch';if(answered){if(o===q[3])cls+=' right';else if(o===a)cls+=' wrong'}return`<button class="${cls}" data-i="${o}" ${answered?'disabled':''}><span class="k">${KANA[j]}</span><span>${esc(q[2][o])}</span></button>`}).join('')}</div>`+
+  `<div style="margin-top:14px"><button id="dFlag" class="flag" aria-pressed="${flagSet().has(IDS[i])}">🚩 あとで見直す</button></div>`+(answered?`<p style="margin:16px 0 6px;font-weight:700;color:${a===q[3]?'var(--ok)':'var(--pink)'}">${a===q[3]?'⭕ 正解！':'❌ ざんねん…'}</p><div class="e" style="background:var(--lavbg);border-radius:12px;padding:12px 14px">${esc(q[4])}</div><div class="nav"><button id="dQuit">トップにもどる</button><button id="dNext" class="main">${c.pos===n-1?'結果を見る':'次の問題へ →'}</button></div>`
+  :`<div class="nav"><button id="dQuit">トップにもどる</button></div>`);
+ if(!answered)for(const b of $('dBody').querySelectorAll('.ch'))b.onclick=()=>{c.ans[i]=+b.dataset.i;record(i,c.ans[i]===q[3]);save(DK,dl);dailyDraw()};
+ else $('dNext').onclick=()=>{c.pos++;if(c.pos>=n){dl.log[c.date]=c.ids.filter(x=>c.ans[x]===Q[x][3]).length}save(DK,dl);dailyDraw();window.scrollTo({top:0})};
+ $('dFlag').onclick=()=>{const on=!flagSet().has(IDS[i]);setFlag(i,on);$('dFlag').setAttribute('aria-pressed',on)};
+ $('dQuit').onclick=()=>{renderDailyCard();renderPrac();show('vStart')};
+}
+$('bDaily').onclick=()=>{dl=dayData();if(dl.log[today()]!==undefined)dl.cur.pos=dl.cur.ids.length;save(DK,dl);show('vDaily');dailyDraw()};
+addEventListener('pagehide',()=>{if(st){st.used=elapsed();save(KEY,st)}});
+renderHist();renderDailyCard();renderPrac();
+}
+</script>
+</body></html>
