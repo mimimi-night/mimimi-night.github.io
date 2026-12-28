@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squad Clock – Find a Time to Play With Friends Across Time Zones</title>
+<meta name="description" content="Squad Clock finds the best time to play with gaming friends in different time zones. Share one link, everyone paints when they're free in their own local time, and the times that work for the whole squad light up.">
+<style>
+:root{--bg:#120f18;--card:#1d1726;--line:#342a44;--ink:#f3eefa;--sub:#a99cbc;--acc:#b690ed;--ok:#7ee0c3;--me:#ffcf6e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans",sans-serif;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:22px 14px 60px}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+h1{margin:0;font-size:clamp(26px,6vw,38px);letter-spacing:-.5px}
+h1 span{color:var(--acc)}
+.lead{color:var(--sub);margin:8px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:#231c2e;color:var(--ink);padding:9px 14px;border-radius:12px;cursor:pointer;font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a1520;font-weight:800}
+.btn.sm{padding:6px 10px;font-size:13px}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;background:#2a2236;color:var(--sub)}
+.pro{background:linear-gradient(90deg,#b690ed,#7ee0c3);color:#1a1520;font-weight:800}
+h2{font-size:17px;margin:0 0 10px}
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.m{display:flex;gap:10px;align-items:center;background:#181320;border:1px solid var(--line);border-radius:14px;padding:9px 11px;cursor:pointer}
+.m.sel{border-color:var(--me)}
+.dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.m small{color:var(--sub);display:block;font-size:12px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:6px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.gridwrap{overflow-x:auto}
+.grid{display:grid;grid-template-columns:44px repeat(7,minmax(38px,1fr));gap:2px;user-select:none;touch-action:none;min-width:330px}
+.gh{font-size:12px;color:var(--sub);text-align:center;padding:4px 0}
+.hr{font-size:11px;color:var(--sub);text-align:right;padding-right:6px;line-height:22px}
+.c{height:22px;border-radius:4px;background:#221b2c;position:relative}
+.paintable .c{cursor:pointer}
+.c.mine::after{content:"";position:absolute;inset:3px;border-radius:3px;border:2px solid var(--me)}
+.best li{margin:0 0 10px;list-style:none;background:#181320;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.best ul{padding:0;margin:0}
+.best b{color:var(--ok)}
+.best .who{font-size:13px;color:var(--sub);margin-top:4px}
+.puyu{display:flex;gap:12px;align-items:center}
+.bubble{background:#231c2e;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px}
+.note{font-size:13px;color:var(--sub);margin:6px 0 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal .card{max-width:420px;width:100%}
+input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#120e18;color:var(--ink);font-size:15px;margin:4px 0 10px}
+label{font-size:13px;color:var(--sub)}
+.err{color:#ff9a9a;font-size:13px;min-height:18px}
+.faq p{color:var(--sub);font-size:14px;margin:4px 0 12px}
+.faq b{color:var(--ink)}
+footer{text-align:center;color:var(--sub);font-size:13px;margin-top:30px;line-height:1.9}
+footer a,.link{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ok);color:#10261f;padding:9px 16px;border-radius:999px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.hide{display:none!important}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="54" height="54" viewBox="0 0 60 60" aria-hidden="true"><ellipse class="pbody" cx="30" cy="34" rx="24" ry="21" fill="#b690ed"/><ellipse cx="22" cy="31" rx="3" ry="4" fill="#1a1520"/><ellipse cx="38" cy="31" rx="3" ry="4" fill="#1a1520"/><path d="M26 39 Q30 43 34 39" stroke="#1a1520" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="17" cy="38" rx="4" ry="2.5" fill="#f3a6c8" opacity=".7"/><ellipse cx="43" cy="38" rx="4" ry="2.5" fill="#f3a6c8" opacity=".7"/><circle cx="46" cy="14" r="8" fill="#1d1726" stroke="#7ee0c3" stroke-width="2"/><path d="M46 9v5l3 2" stroke="#7ee0c3" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <h1>Squad <span>Clock</span></h1>
+    </div>
+    <button class="btn sm" id="langBtn">🌐 日本語 / EN</button>
+  </header>
+  <p class="lead" data-i="lead"></p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><b id="squadName"></b><span class="pill" id="countPill"></span><span class="pill" id="planPill"></span></div>
+      <div class="row">
+        <button class="btn pri" id="inviteBtn" data-i="invite"></button>
+        <button class="btn" id="newBtn" data-i="newsq"></button>
+      </div>
+    </div>
+    <div class="row" id="mySquads" style="margin-top:10px"></div>
+    <p class="note" id="modeNote"></p>
+  </div>
+
+  <div class="card">
+    <h2><span data-i="squad"></span> <span style="font-weight:400;color:var(--sub);font-size:13px" id="squadHint"></span></h2>
+    <div class="members" id="members"></div>
+    <div class="row" style="margin-top:10px" id="addRow"><button class="btn" id="addBtn" data-i="add"></button></div>
+  </div>
+
+  <div class="card puyu">
+    <svg width="44" height="44" viewBox="0 0 60 60" aria-hidden="true"><ellipse class="pbody" cx="30" cy="34" rx="24" ry="21" fill="#b690ed"/><ellipse cx="22" cy="31" rx="3" ry="4" fill="#1a1520"/><ellipse cx="38" cy="31" rx="3" ry="4" fill="#1a1520"/><path d="M26 39 Q30 43 34 39" stroke="#1a1520" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+    <div class="bubble" id="puyuSay"></div>
+  </div>
+
+  <div class="card">
+    <h2><span data-i="week"></span> <span style="font-weight:400;color:var(--sub);font-size:13px" id="viewTz"></span></h2>
+    <div class="row" style="margin-bottom:6px">
+      <span style="font-size:13px;color:var(--sub)" id="paintLabel"></span> <b id="paintWho"></b>
+      <button class="btn sm" id="clearBtn" data-i="clear"></button>
+    </div>
+    <div class="legend"><span><i style="background:#221b2c"></i><span data-i="lg1"></span></span><span><i style="background:#4a3a6a"></i><span data-i="lg2"></span></span><span><i style="background:#7ee0c3"></i><span data-i="lg3"></span></span><span><i style="border:2px solid #ffcf6e"></i><span data-i="lg4"></span></span></div>
+    <div class="gridwrap"><div class="grid" id="grid"></div></div>
+    <p class="note" id="resetNote"></p>
+  </div>
+
+  <div class="card best">
+    <h2 data-i="best"></h2>
+    <ul id="best"></ul>
+  </div>
+
+  <div class="card" id="proCard">
+    <h2>Squad Clock <span class="pill pro">PRO</span> <span style="font-size:14px;color:var(--sub);font-weight:400" data-i="price"></span></h2>
+    <p style="margin:4px 0" data-i="proList"></p>
+    <div id="proColors" class="hide" style="margin-top:10px"><label data-i="color"></label><div class="swatches" id="swatches"></div></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn pri" id="proBtn" data-i="getPro"></button>
+      <button class="btn hide" id="manageBtn" data-i="manage"></button>
+      <span class="pill" id="acct"></span>
+    </div>
+  </div>
+
+  <div class="card faq">
+    <h2>FAQ</h2>
+    <p data-i="faq1"></p><p data-i="faq2"></p><p data-i="faq3"></p><p data-i="faq4"></p>
+  </div>
+
+  <footer>Made with 💜 by puyumi · <a href="/privacy.html" data-i="privacy"></a> · <a href="/about.html" data-i="about"></a><br>
+  <span data-i="more"></span> <a href="/name-country/gamertag/">Gamer Tag Generator</a> · <a href="/name-country/">Your name in other countries</a> · <a href="/en.html">Voice Recorder</a></footer>
+</div>
+
+<!-- join / create / edit -->
+<div class="modal" id="modal"><div class="card">
+  <h2 id="mTitle"></h2>
+  <div id="mSquadRow"><label data-i="mSquad"></label><input id="mSquad" maxlength="24"></div>
+  <label data-i="mName"></label><input id="mName" maxlength="16" placeholder="Kai">
+  <label data-i="mTz"></label><select id="mTz"></select>
+  <div class="err" id="mErr"></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="mCancel" data-i="cancel"></button><button class="btn pri" id="mOk" data-i="save"></button></div>
+</div></div>
+
+<!-- email account (for Pro) -->
+<div class="modal" id="loginModal"><div class="card">
+  <h2 data-i="lTitle"></h2>
+  <p class="note" data-i="lNote"></p>
+  <label>Email</label><input id="lEmail" type="email" autocomplete="email">
+  <label data-i="lPass"></label><input id="lPass" type="password" autocomplete="current-password">
+  <div class="err" id="lErr"></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="lCancel" data-i="cancel"></button><button class="btn" id="lLogin" data-i="lLogin"></button><button class="btn pri" id="lSignup" data-i="lSignup"></button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, linkWithCredential, EmailAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+const fb = initializeApp({ apiKey:"AIzaSyDoQlri0Yl5CWOWROVz3lcpV-m5RZtWEn4", authDomain:"my-closet-21d11.firebaseapp.com", projectId:"my-closet-21d11", storageBucket:"my-closet-21d11.firebasestorage.app", messagingSenderId:"709312024370", appId:"1:709312024370:web:2a9cca87b06a2344e2112b" });
+const auth = getAuth(fb), db = getFirestore(fb);
+const STRIPE_URL = "https://buy.stripe.com/00w28s1uAbcUalUbgJfUQ03";
+const PORTAL_URL = "https://billing.stripe.com/p/login/28EeVe1uAfta3Xw4SlfUQ00";
+const FREE_MEMBERS = 5, FREE_SQUADS = 1;
+
+// ---------- language ----------
+const T={
+en:{lead:"Find a time your whole squad can play — even across time zones. Share one link, everyone paints when they're free in <b>their own</b> local time, and the times that work for everyone light up.",invite:"🔗 Copy invite link",newsq:"＋ New squad",squad:"👥 Squad",hintLive:"— you paint your own time; friends paint theirs",hintDemo:"— this is a demo. Create your squad to share it!",add:"＋ Add member",week:"🗓️ This week",paintYou:"You are painting:",paintView:"Viewing:",clear:"Clear mine",lg1:"nobody",lg2:"some",lg3:"everyone",lg4:"selected person",best:"✨ Best times to play",price:"¥500 / month",proList:"👥 Unlimited squads &amp; members<br>🔁 Your schedule stays every week (free squads reset on Monday)<br>🎨 Puyu colors for your squad<br>💜 Support an indie developer",color:"Puyu color",getPro:"Get Pro",manage:"Manage subscription",faq1:"<b>Do my friends need an account?</b><br>No. They open your invite link, type a name, pick a time zone and paint. That's it.",faq2:"<b>How are time zones handled?</b><br>Each member picks their time zone. The grid is always shown in your own local time.",faq3:"<b>What's free?</b><br>1 squad with up to 5 members. Free squads start fresh every Monday.",faq4:"<b>How do I cancel Pro?</b><br>Tap \"Manage subscription\" any time. Payments are handled by Stripe.",privacy:"Privacy Policy",about:"About",more:"More free tools:",mSquad:"Squad name",mName:"Your name",mTz:"Your time zone",cancel:"Cancel",save:"Save",createT:"Create your squad",joinT:"Join this squad",editT:"Edit",members:" members",now:"now",hfree:"h free",shown:"— shown in your time",freeOf:"free",noPaint:"Nobody has painted any free time yet.",pAll:"🎉 Puyu found a time when <b>everyone</b> can play! Check the green slots.",pSome:"Almost! The best slots have <b>{m} of {n}</b>. Ask the others to paint a bit more 🙏",pNone:"Paint the hours you're free. Puyu will find the best time!",pDemo:"This is a demo squad. Tap <b>＋ New squad</b> to make your own and share the link!",tCopied:"Invite link copied! Paste it in your Discord ✨",tSaved:"Saved",tLimitM:"This squad is full (free: up to 5 members). The squad owner can get Pro for unlimited members.",tLimitS:"Free plan: 1 squad. Get Pro for unlimited squads ✨",tDemoInvite:"Create your squad first, then share the link!",tNotFound:"This squad doesn't exist anymore.",tErr:"Something went wrong. Please try again.",tPaid:"Thank you! Pro is now active 🎉",tPaidWait:"Checking your payment… reload in a minute if Pro doesn't turn on.",free:"Free",proP:"Pro",demoN:"Demo Squad",you:"You",resetFree:"Free plan: everyone's times reset every Monday. Pro keeps your weekly schedule.",lTitle:"Save your account",lNote:"Pro needs an email login so you never lose it. Your squad stays the same.",lPass:"Password (6+ characters)",lLogin:"I have an account",lSignup:"Create account",lErr:"Couldn't sign in. Check your email and password.",lErr2:"Couldn't create the account. The email may already be used, or the password is too short.",logout:"Log out",remove:"Remove",modeLive:"Shared squad — everyone with the link can see and join.",modeDemo:"Demo mode — nothing is shared yet."},
+ja:{lead:"時差があっても、チームみんなが遊べる時間が見つかるよ。リンクを1つ送るだけ。それぞれが<b>自分の国の時間</b>で遊べる時間をぬると、全員そろう時間が光るよ✨",invite:"🔗 招待リンクをコピー",newsq:"＋ 新しいチーム",squad:"👥 チーム",hintLive:"— 自分の時間は自分でぬるよ。友だちは友だちの時間をぬるの",hintDemo:"— これはおためし。チームを作るとリンクで共有できるよ！",add:"＋ メンバーを追加",week:"🗓️ 今週",paintYou:"いまぬっている人：",paintView:"見ている人：",clear:"自分の時間をけす",lg1:"だれもいない",lg2:"何人か",lg3:"全員",lg4:"えらんでいる人",best:"✨ 遊ぶのにいちばんいい時間",price:"月500円",proList:"👥 チームも人数も無制限<br>🔁 予定が毎週そのまま残る（無料のチームは毎週月曜にリセット）<br>🎨 チームのぷゆの色をえらべる<br>💜 ひとりで作っている開発者の応援",color:"ぷゆの色",getPro:"PROにする",manage:"サブスクの管理・解約",faq1:"<b>友だちもアカウントがいる？</b><br>いらないよ。招待リンクを開いて、名前と地域を入れて、時間をぬるだけ。",faq2:"<b>時差はどうなってるの？</b><br>メンバーごとに住んでいる地域をえらぶと、表はいつも<b>あなたの時間</b>で出るよ。",faq3:"<b>無料でできることは？</b><br>1チーム・5人まで。無料のチームは毎週月曜に時間がリセットされるよ。",faq4:"<b>PROの解約は？</b><br>「サブスクの管理・解約」からいつでもできるよ。お支払いはStripeが管理しているよ。",privacy:"プライバシーポリシー",about:"運営者情報",more:"ほかの無料ツール：",mSquad:"チームの名前",mName:"あなたの名前",mTz:"住んでいる地域（時間帯）",cancel:"やめる",save:"ほぞん",createT:"チームを作る",joinT:"このチームに参加する",editT:"へんしゅう",members:"人",now:"いま",hfree:"時間あいてる",shown:"— あなたの時間で表示",freeOf:"人あいてる",noPaint:"まだだれも時間をぬってないよ。",pAll:"🎉 ぷゆ、<b>全員</b>が遊べる時間をみつけたぷゆ！緑のところを見てね。",pSome:"おしい！いちばんいい時間で<b>{n}人中{m}人</b>だよ。ほかの人にも、もう少しぬってもらおう🙏",pNone:"遊べる時間をぬってね。ぷゆがいちばんいい時間をさがすよ！",pDemo:"これはおためしチームだよ。<b>＋ 新しいチーム</b>で自分のチームを作って、リンクを送ってね！",tCopied:"招待リンクをコピーしたよ！Discordにはってね✨",tSaved:"ほぞんしたよ",tLimitM:"このチームは満員だよ（無料は5人まで）。チームを作った人がPROにすると無制限になるよ。",tLimitS:"無料プランはチーム1つまで。PROでチーム無制限になるよ✨",tDemoInvite:"まずチームを作ってから、リンクを送ってね！",tNotFound:"このチームはもうないみたい。",tErr:"うまくいかなかったよ。もう一度ためしてね。",tPaid:"ありがとう！PROになったよ🎉",tPaidWait:"お支払いを確認中だよ…1分たっても変わらなければ、再読みこみしてね。",free:"無料",proP:"PRO",demoN:"おためしチーム",you:"あなた",resetFree:"無料プラン：みんなの時間は毎週月曜にリセットされるよ。PROなら毎週そのまま残るよ。",lTitle:"アカウントをほぞん",lNote:"PROはなくさないように、メールでログインしてね。チームはそのままだよ。",lPass:"パスワード（6文字以上）",lLogin:"アカウントがある",lSignup:"アカウントを作る",lErr:"ログインできなかったよ。メールとパスワードを確認してね。",lErr2:"アカウントを作れなかったよ。すでに使われているメールか、パスワードが短すぎるかも。",logout:"ログアウト",remove:"はずす",modeLive:"共有中のチーム — リンクを持っている人はだれでも見て参加できるよ。",modeDemo:"おためしモード — まだだれにも共有されていないよ。"}};
+let LANG;try{LANG=localStorage.getItem("squadclock-lang")}catch(e){}
+if(!LANG)LANG=(navigator.language||"en").startsWith("ja")?"ja":"en";
+const t=k=>(T[LANG]&&T[LANG][k])??T.en[k];
+function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=t(e.dataset.i))}
+
+// ---------- time ----------
+const DAYS_EN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],DAYS_JA=["月","火","水","木","金","土","日"];
+const DN=()=>LANG==="ja"?DAYS_JA:DAYS_EN;
+const COLORS=["#ffcf6e","#7ee0c3","#f3a6c8","#8fc7ff","#c9a2ff","#ffa07a","#b6e388","#ffd6f0","#9fe8ff","#e8c39e"];
+const PUYU=["#b690ed","#f3a6c8","#7ee0c3","#8fc7ff","#ffcf6e","#ffa07a"];
+const TZS=["Asia/Tokyo","Asia/Seoul","Asia/Shanghai","Asia/Singapore","Asia/Kolkata","Australia/Sydney","Pacific/Auckland","Europe/London","Europe/Paris","Europe/Berlin","Europe/Moscow","America/New_York","America/Chicago","America/Denver","America/Los_Angeles","America/Sao_Paulo","America/Mexico_City","UTC"];
+const CITY_JA={Tokyo:"東京",Seoul:"ソウル",Shanghai:"上海",Singapore:"シンガポール",Kolkata:"インド",Sydney:"シドニー",Auckland:"オークランド",London:"ロンドン",Paris:"パリ",Berlin:"ベルリン",Moscow:"モスクワ",New_York:"ニューヨーク",Chicago:"シカゴ",Denver:"デンバー",Los_Angeles:"ロサンゼルス",Sao_Paulo:"サンパウロ",Mexico_City:"メキシコシティ",UTC:"UTC"};
+const myTz=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
+if(!TZS.includes(myTz))TZS.unshift(myTz);
+const $=s=>document.querySelector(s);
+function off(tz){try{const d=new Date();const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(d).map(x=>[x.type,x.value]));return Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-d.getTime())/3600000)}catch(e){return 0}}
+const W=168,mod=n=>((n%W)+W)%W;
+const toUtc=(l,tz)=>mod(l-off(tz)), toLocal=(u,tz)=>mod(u+off(tz));
+const cityOf=tz=>{const k=tz.split("/").pop();return LANG==="ja"&&CITY_JA[k]?CITY_JA[k]:k.replace(/_/g," ")};
+const nowIn=tz=>{try{return new Intl.DateTimeFormat(LANG==="ja"?"ja-JP":"en-US",{timeZone:tz,weekday:"short",hour:"numeric",minute:"2-digit"}).format(new Date())}catch(e){return""}};
+function fmt(l){const d=Math.floor(l/24),h=l%24;if(LANG==="ja")return DN()[d]+"曜 "+h+"時";return DN()[d]+" "+(h===0?"12am":h<12?h+"am":h===12?"12pm":(h-12)+"pm")}
+function weekStartMs(){const n=new Date();const day=(n.getUTCDay()+6)%7;return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()-day)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(x){const e=$("#toast");e.textContent=x;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2200)}
+
+// ---------- state ----------
+let user=null, isPro=false;
+let mode="demo";            // "demo" | "live"
+let sid=new URLSearchParams(location.search).get("s");
+let squad=null;             // live squad doc data
+let members=[];             // [{id,name,tz,free,updated}]
+let sel=null;               // selected member id
+let unsub=null;
+const LS_SQ="squadclock-squads";
+const mySquads=()=>{try{return JSON.parse(localStorage.getItem(LS_SQ)||"[]")}catch(e){return[]}};
+const rememberSquad=(id,name)=>{try{const l=mySquads().filter(x=>x.id!==id);l.unshift({id,name});localStorage.setItem(LS_SQ,JSON.stringify(l.slice(0,20)))}catch(e){}};
+
+function range(a,b,tz){const s=[];for(let i=a;i<b;i++)s.push(toUtc(i,tz));return s}
+function demoMembers(){
+  const m=[{id:"me",name:t("you"),tz:myTz,free:[]},{id:"kai",name:"Kai",tz:"America/Los_Angeles",free:[]},{id:"lena",name:"Lena",tz:"Europe/Berlin",free:[]}];
+  for(let d=0;d<7;d++){m[0].free.push(...range(d*24+20,d*24+24,myTz));if(d>=5)m[0].free.push(...range(d*24+9,d*24+13,myTz))}
+  for(let d=0;d<7;d++){m[1].free.push(...range(d*24+17,d*24+23,m[1].tz));if(d>=4)m[1].free.push(...range(d*24,d*24+2,m[1].tz))}
+  for(let d=0;d<7;d++){m[2].free.push(...range(d*24+11,d*24+15,m[2].tz));if(d>=5){m[2].free.push(...range(d*24+8,d*24+18,m[2].tz));m[2].free.push(...range(d*24,d*24+3,m[2].tz))}}
+  return m.map(x=>({...x,free:[...new Set(x.free)]}));
+}
+const myId=()=>mode==="live"?(user&&user.uid):"me";
+const effFree=m=>{ // free squads reset every Monday (UTC)
+  if(mode!=="live"||(squad&&squad.pro))return m.free||[];
+  const up=m.updated&&m.updated.toMillis?m.updated.toMillis():Date.now();
+  return up<weekStartMs()?[]:(m.free||[]);
+};
+
+// ---------- render ----------
+function render(){
+  applyLang();
+  const live=mode==="live";
+  $("#squadName").textContent=live?(squad?squad.name:"…"):t("demoN");
+  $("#countPill").textContent=members.length+t("members");
+  $("#planPill").textContent=live&&squad&&squad.pro?t("proP"):t("free");
+  $("#planPill").className="pill"+(live&&squad&&squad.pro?" pro":"");
+  $("#squadHint").textContent=live?t("hintLive"):t("hintDemo");
+  $("#modeNote").textContent=live?t("modeLive"):t("modeDemo");
+  $("#addRow").classList.toggle("hide",live);
+  // squad switcher
+  const box=$("#mySquads");box.innerHTML="";
+  mySquads().forEach(s=>{const a=document.createElement("a");a.href="?s="+encodeURIComponent(s.id);a.className="pill";a.textContent=s.name;if(s.id===sid)a.style.outline="1px solid var(--acc)";box.appendChild(a)});
+  // puyu color
+  const pc=(live&&squad&&squad.pro&&squad.color)||PUYU[0];document.querySelectorAll(".pbody").forEach(e=>e.setAttribute("fill",pc));
+  renderMembers();renderGrid();renderBest();renderPro();
+  $("#viewTz").textContent=t("shown")+" ("+cityOf(myTz)+")";
+  const m=members.find(x=>x.id===sel);
+  const canPaint=m&&(!live||m.id===myId());
+  $("#paintLabel").textContent=canPaint?t("paintYou"):t("paintView");
+  $("#paintWho").textContent=m?m.name:"—";
+  $("#clearBtn").classList.toggle("hide",live&&!members.find(x=>x.id===myId()));
+  $("#resetNote").textContent=live&&!(squad&&squad.pro)?t("resetFree"):"";
+}
+function renderMembers(){
+  const box=$("#members");box.innerHTML="";
+  members.forEach((m,i)=>{
+    const d=document.createElement("div");d.className="m"+(m.id===sel?" sel":"");
+    const mine=m.id===myId();
+    const canEdit=mode==="demo"||mine;
+    const canRemove=mode==="live"&&squad&&user&&squad.owner===user.uid&&!mine;
+    d.innerHTML='<span class="dot"></span><div style="flex:1;min-width:0"><b></b><small></small></div>'+(canEdit?'<button class="btn sm" data-a="edit">✎</button>':'')+(canRemove?'<button class="btn sm" data-a="rm">✕</button>':'');
+    d.querySelector(".dot").style.background=COLORS[i%COLORS.length];
+    d.querySelector("b").textContent=m.name+(mine&&mode==="live"?" ★":"");
+    d.querySelector("small").textContent=cityOf(m.tz)+" · "+t("now")+" "+nowIn(m.tz)+" · "+effFree(m).length+t("hfree");
+    d.onclick=async e=>{
+      const a=e.target.dataset&&e.target.dataset.a;
+      if(a==="edit"){openModal(mode==="live"?"editLive":"edit",m);return}
+      if(a==="rm"){if(confirm(t("remove")+": "+m.name+"?")){try{await deleteDoc(doc(db,"squads",sid,"members",m.id))}catch(err){toast(t("tErr"))}}return}
+      sel=m.id;render()};
+    box.appendChild(d)});
+}
+let painting=false,paintVal=true,dirty=false;
+function renderGrid(){
+  const g=$("#grid");g.innerHTML="";const n=members.length;
+  const m=members.find(x=>x.id===sel);const canPaint=m&&(mode==="demo"||m.id===myId());
+  g.classList.toggle("paintable",!!canPaint);
+  g.appendChild(Object.assign(document.createElement("div"),{className:"gh"}));
+  DN().forEach(x=>{const h=document.createElement("div");h.className="gh";h.textContent=x;g.appendChild(h)});
+  const sets=members.map(x=>new Set(effFree(x)));const ss=m?new Set(effFree(m)):new Set();
+  for(let h=0;h<24;h++){
+    const lab=document.createElement("div");lab.className="hr";lab.textContent=LANG==="ja"?h+"時":h===0?"12a":h<12?h+"a":h===12?"12p":(h-12)+"p";g.appendChild(lab);
+    for(let d=0;d<7;d++){
+      const l=d*24+h,u=toUtc(l,myTz),cnt=sets.filter(s=>s.has(u)).length;
+      const c=document.createElement("div");c.className="c";c.dataset.u=u;
+      if(cnt===n&&n>0)c.style.background="#7ee0c3";else if(cnt>0)c.style.background=`rgba(182,144,237,${.18+.6*cnt/n})`;
+      if(ss.has(u))c.classList.add("mine");
+      c.title=fmt(l)+" — "+cnt+"/"+n;g.appendChild(c);
+    }
+  }
+}
+function paintTarget(){const m=members.find(x=>x.id===sel);if(!m)return null;if(mode==="live"&&m.id!==myId())return null;return m}
+function setCell(u,v){const m=paintTarget();if(!m)return;const s=new Set(effFree(m));v?s.add(u):s.delete(u);m.free=[...s].sort((a,b)=>a-b);if(mode==="live")m.updated={toMillis:()=>Date.now()};dirty=true}
+const grid=$("#grid");
+grid.addEventListener("pointerdown",e=>{const c=e.target.closest(".c");const m=paintTarget();if(!c||!m)return;painting=true;const u=+c.dataset.u;paintVal=!new Set(effFree(m)).has(u);setCell(u,paintVal);c.classList.toggle("mine",paintVal);e.preventDefault()});
+grid.addEventListener("pointermove",e=>{if(!painting)return;const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest&&el.closest(".c");if(!c)return;setCell(+c.dataset.u,paintVal);c.classList.toggle("mine",paintVal)});
+window.addEventListener("pointerup",()=>{if(!painting)return;painting=false;render();if(dirty){dirty=false;saveMine()}});
+async function saveMine(){
+  if(mode==="demo"){try{localStorage.setItem("squadclock-demo",JSON.stringify(members))}catch(e){}return}
+  const m=members.find(x=>x.id===myId());if(!m)return;
+  try{await setDoc(doc(db,"squads",sid,"members",m.id),{name:m.name,tz:m.tz,free:m.free,updated:serverTimestamp()})}catch(e){console.error(e);toast(t("tErr"))}
+}
+function renderBest(){
+  const n=members.length,ul=$("#best");ul.innerHTML="";
+  const cnt=new Array(W).fill(0);members.forEach(m=>new Set(effFree(m)).forEach(u=>cnt[u]++));
+  const max=Math.max(0,...cnt);
+  if(!n||max===0){ul.innerHTML="<li>"+esc(t("noPaint"))+"</li>";setPuyu(0,n);return}
+  const locals=[];for(let l=0;l<W;l++)if(cnt[toUtc(l,myTz)]===max)locals.push(l);
+  const R=[];locals.forEach(l=>{const r=R[R.length-1];if(r&&r[1]===l)r[1]=l+1;else R.push([l,l+1])});
+  R.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
+  R.slice(0,4).forEach(([a,b])=>{const li=document.createElement("li");
+    li.innerHTML=`<b>${fmt(a)} → ${fmt(b%W)}</b> <span class="pill">${b-a}${LANG==="ja"?"時間":"h"} · ${max}/${n} ${esc(t("freeOf"))}</span><div class="who"></div>`;
+    const u=toUtc(a,myTz);li.querySelector(".who").textContent=members.map(m=>m.name+": "+fmt(toLocal(u,m.tz))).join(" · ");ul.appendChild(li)});
+  setPuyu(max,n);
+}
+function setPuyu(max,n){$("#puyuSay").innerHTML=mode==="demo"&&max===n&&n>1?t("pAll")+"<br>"+t("pDemo"):max===n&&n>1?t("pAll"):max>0?t("pSome").replace("{m}",max).replace("{n}",n):(mode==="demo"?t("pDemo"):t("pNone"))}
+function renderPro(){
+  const email=user&&!user.isAnonymous?user.email:"";
+  $("#acct").textContent=email?email:"";$("#acct").classList.toggle("hide",!email);
+  $("#proBtn").classList.toggle("hide",isPro);
+  $("#manageBtn").classList.toggle("hide",!isPro);
+  const owner=mode==="live"&&squad&&user&&squad.owner===user.uid;
+  $("#proColors").classList.toggle("hide",!(isPro&&owner));
+  const sw=$("#swatches");sw.innerHTML="";
+  PUYU.forEach(c=>{const b=document.createElement("button");b.className="sw"+((squad&&squad.color||PUYU[0])===c?" on":"");b.style.background=c;b.onclick=async()=>{try{await updateDoc(doc(db,"squads",sid),{color:c})}catch(e){toast(t("tErr"))}};sw.appendChild(b)});
+}
+
+// ---------- modal ----------
+let modalMode=null,modalTarget=null;
+const tzSel=$("#mTz");
+function fillTz(){tzSel.innerHTML="";TZS.forEach(z=>{const o=document.createElement("option");o.value=z;o.textContent=cityOf(z)+" ("+z+")";tzSel.appendChild(o)})}
+function openModal(m,target){
+  modalMode=m;modalTarget=target||null;$("#mErr").textContent="";
+  $("#mTitle").textContent=m==="create"?t("createT"):m==="join"?t("joinT"):m==="add"?t("add"):t("editT");
+  $("#mSquadRow").classList.toggle("hide",m!=="create");
+  $("#mSquad").value=m==="create"?(LANG==="ja"?"わたしのチーム":"My Squad"):"";
+  $("#mName").value=target?target.name:(localStorage.getItem("squadclock-name")||"");
+  tzSel.value=target?target.tz:myTz;
+  $("#mCancel").classList.toggle("hide",m==="join");
+  $("#modal").style.display="flex";setTimeout(()=>$("#mName").focus(),50);
+}
+const closeModal=()=>$("#modal").style.display="none";
+$("#mCancel").onclick=closeModal;
+$("#mOk").onclick=async()=>{
+  const name=($("#mName").value.trim()||(LANG==="ja"?"プレイヤー":"Player")).slice(0,16), tz=tzSel.value;
+  try{localStorage.setItem("squadclock-name",name)}catch(e){}
+  try{
+    if(modalMode==="create"){
+      await ensureUser();
+      if(!isPro){const q=await getDocs(query(collection(db,"squads"),where("owner","==",user.uid)));if(q.size>=FREE_SQUADS){$("#mErr").textContent=t("tLimitS");return}}
+      const id=crypto.getRandomValues(new Uint32Array(3)).reduce((s,x)=>s+x.toString(36),"").slice(0,18);
+      const sname=($("#mSquad").value.trim()||"Squad").slice(0,24);
+      await setDoc(doc(db,"squads",id),{name:sname,owner:user.uid,pro:isPro,color:PUYU[0],created:serverTimestamp()});
+      await setDoc(doc(db,"squads",id,"members",user.uid),{name,tz,free:[],updated:serverTimestamp()});
+      rememberSquad(id,sname);closeModal();location.href="?s="+id;return;
+    }
+    if(modalMode==="join"){
+      if(members.length>=FREE_MEMBERS&&!(squad&&squad.pro)){$("#mErr").textContent=t("tLimitM");return}
+      await setDoc(doc(db,"squads",sid,"members",user.uid),{name,tz,free:[],updated:serverTimestamp()});
+      sel=user.uid;closeModal();return;
+    }
+    if(modalMode==="editLive"){
+      const m=modalTarget;const free=(m.free||[]).map(u=>toUtc(toLocal(u,m.tz),tz));
+      await setDoc(doc(db,"squads",sid,"members",user.uid),{name,tz,free,updated:serverTimestamp()});closeModal();return;
+    }
+    // demo add/edit
+    if(modalMode==="add"){if(members.length>=FREE_MEMBERS){$("#mErr").textContent=t("tLimitM");return}const id="d"+Date.now();members.push({id,name,tz,free:[]});sel=id}
+    else{const m=modalTarget;if(m.tz!==tz)m.free=m.free.map(u=>toUtc(toLocal(u,m.tz),tz));m.name=name;m.tz=tz}
+    saveMine();closeModal();render();
+  }catch(e){console.error(e);$("#mErr").textContent=t("tErr")}
+};
+$("#addBtn").onclick=()=>openModal("add");
+$("#newBtn").onclick=()=>openModal("create");
+$("#clearBtn").onclick=()=>{const m=members.find(x=>x.id===(mode==="live"?myId():sel));if(!m)return;m.free=[];render();saveMine()};
+$("#inviteBtn").onclick=async()=>{
+  if(mode!=="live"){toast(t("tDemoInvite"));openModal("create");return}
+  const url=location.origin+location.pathname+"?s="+sid;
+  try{if(navigator.share&&/Mobi/.test(navigator.userAgent)){await navigator.share({title:"Squad Clock",text:squad.name,url});return}await navigator.clipboard.writeText(url);toast(t("tCopied"))}catch(e){prompt("Copy:",url)}
+};
+$("#langBtn").onclick=()=>{LANG=LANG==="ja"?"en":"ja";try{localStorage.setItem("squadclock-lang",LANG)}catch(e){}fillTz();if(mode==="demo"){const me=members.find(x=>x.id==="me");if(me&&(me.name==="You"||me.name==="あなた"))me.name=t("you")}render()};
+
+// ---------- auth / pro ----------
+async function ensureUser(){if(auth.currentUser)return auth.currentUser;const c=await signInAnonymously(auth);return c.user}
+async function readPro(uid){try{const s=await getDoc(doc(db,"users",uid));return s.exists()&&s.data().squadPro===true}catch(e){return false}}
+function openLogin(){$("#lErr").textContent="";$("#loginModal").style.display="flex"}
+$("#lCancel").onclick=()=>$("#loginModal").style.display="none";
+$("#lSignup").onclick=async()=>{
+  const e=$("#lEmail").value.trim(),p=$("#lPass").value;
+  try{await ensureUser();await linkWithCredential(auth.currentUser,EmailAuthProvider.credential(e,p));$("#loginModal").style.display="none";goPay()}
+  catch(err){console.error(err);$("#lErr").textContent=t("lErr2")}
+};
+$("#lLogin").onclick=async()=>{
+  const e=$("#lEmail").value.trim(),p=$("#lPass").value;
+  try{
+    // move my member entry to the email account
+    const old=mode==="live"&&user?members.find(x=>x.id===user.uid):null;
+    if(old){try{await deleteDoc(doc(db,"squads",sid,"members",old.id))}catch(x){}}
+    await signInWithEmailAndPassword(auth,e,p);
+    if(old)await setDoc(doc(db,"squads",sid,"members",auth.currentUser.uid),{name:old.name,tz:old.tz,free:old.free||[],updated:serverTimestamp()});
+    $("#loginModal").style.display="none";
+    isPro=await readPro(auth.currentUser.uid);render();if(!isPro)goPay();
+  }catch(err){console.error(err);$("#lErr").textContent=t("lErr")}
+};
+function goPay(){
+  const u=auth.currentUser;if(!u||u.isAnonymous){openLogin();return}
+  const url=new URL(STRIPE_URL);url.searchParams.set("client_reference_id","sq_"+u.uid);if(u.email)url.searchParams.set("prefilled_email",u.email);
+  try{sessionStorage.setItem("squadclock-return",location.search)}catch(e){}
+  location.href=url.toString();
+}
+$("#proBtn").onclick=()=>goPay();
+$("#manageBtn").onclick=()=>{const u=new URL(PORTAL_URL);if(user&&user.email)u.searchParams.set("prefilled_email",user.email);window.open(u.toString(),"_blank","noopener")};
+
+// ---------- boot ----------
+function startDemo(){
+  mode="demo";let saved=null;try{saved=JSON.parse(localStorage.getItem("squadclock-demo"))}catch(e){}
+  members=Array.isArray(saved)&&saved.length?saved:demoMembers();sel=members[0].id;render();
+}
+async function startLive(){
+  mode="live";render();
+  let snap;try{snap=await getDoc(doc(db,"squads",sid))}catch(e){console.error(e)}
+  if(!snap||!snap.exists()){toast(t("tNotFound"));history.replaceState({},"",location.pathname);sid=null;startDemo();return}
+  squad=snap.data();rememberSquad(sid,squad.name);
+  if(squad.owner===user.uid&&squad.pro!==isPro){try{await updateDoc(doc(db,"squads",sid),{pro:isPro});squad.pro=isPro}catch(e){}}
+  onSnapshot(doc(db,"squads",sid),s=>{if(s.exists()){squad=s.data();render()}});
+  if(unsub)unsub();
+  unsub=onSnapshot(collection(db,"squads",sid,"members"),qs=>{
+    if(painting)return;
+    members=qs.docs.map(d=>({id:d.id,...d.data()}));
+    const me=members.find(x=>x.id===user.uid);
+    if(!sel||!members.find(x=>x.id===sel))sel=me?me.id:(members[0]&&members[0].id);
+    render();
+    if(!me&&$("#modal").style.display!=="flex")openModal("join");
+  },err=>{console.error(err);toast(t("tErr"))});
+}
+fillTz();applyLang();
+let booted=false;
+onAuthStateChanged(auth,async u=>{
+  if(!u){try{await signInAnonymously(auth)}catch(e){console.error(e);if(!booted){booted=true;startDemo()}}return}
+  user=u;isPro=await readPro(u.uid);
+  const paid=new URLSearchParams(location.search).get("paid")==="1";
+  if(paid){
+    let back="";try{back=sessionStorage.getItem("squadclock-return")||""}catch(e){}
+    history.replaceState({},"",location.pathname+back);sid=new URLSearchParams(back).get("s");
+    for(let i=0;i<15&&!isPro;i++){await new Promise(r=>setTimeout(r,2000));isPro=await readPro(u.uid)}
+    toast(isPro?t("tPaid"):t("tPaidWait"));
+  }
+  if(booted){render();return}
+  booted=true;
+  sid?startLive():startDemo();
+});
+setInterval(renderMembers,60000);
+</script>
+</body>
+</html>
