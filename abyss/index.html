@@ -439,6 +439,7 @@ html.emb,html.emb body{height:100%;overflow:hidden}html.emb #app{height:100%;min
 .dgi,.dgm{font-family:system-ui,sans-serif!important;position:absolute;top:-6px;width:24px;height:24px;border-radius:50%;border:1px solid var(--brass,#c9a45c);background:#0b0a08;color:var(--bone,#efe3c8);font-size:13px;cursor:pointer;z-index:2;padding:0;line-height:22px}
 .dgi{right:-6px}.dgm{left:-6px;color:#ff9aa4;border-color:#ff9aa4;font-weight:900}
 .dtip{display:block;font-size:10px;color:var(--sub);opacity:.8;margin-top:2px}
+.mk{color:#ff7a8c;font-weight:800;white-space:nowrap}.cf-cost i.rq{background:#5a1420;color:#ffb0bb;border:1px solid #d9455f}.cf .kws .kw{white-space:nowrap}.sancost.rqt{color:#a01830;font-weight:700}
 </style>
 <script>try{if(window.self!==window.top)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script>
 </head>
@@ -461,7 +462,7 @@ function R(e){e=String(e);const m=e.match(/^(\d+)D(\d+)([+-]\d+)?$/i);if(!m)retu
 function DR(e,p){const r=R(e);droll(e,r.v,p);return Math.max(0,r.v)}
 const DIE=c=>c<=1?3:c===2?4:c===3?6:c===4?8:10;
 function spec(v,cmax){if(v<=0)return "0";const ok=[2,3,4,6,8,10].filter(n=>n<=cmax&&(n+1)/2<=v+.5);const n=ok.length?ok[ok.length-1]:2;const k=Math.round(v-(n+1)/2);return "1D"+n+(k>0?"+"+k:k<0?String(k):"")}
-const KW={surp:"奇襲",shield:"盾"};
+const KW={surp:"奇襲",shield:"盾",terror:"恐怖"};
 const C={
  // ── 探偵（あなた）
  dog:{n:"番犬",k:"u",c:1,a:1,h:3,i:"🐕",tr:"",kw:["shield"],t:"盾"},
@@ -514,13 +515,24 @@ const C={
  carter:{n:"夢見る旅人カーター",k:"u",c:4,a:3,h:4,i:"🧳",tr:"協力者",t:"出現時：「銀の鍵」を1枚、手札に加える",on:p=>{if(p.hand.length<9)p.hand.push("key")}},
  west:{n:"蘇生学者ウェスト",k:"u",c:4,a:2,h:3,i:"💉",tr:"狂人",t:"出現時：捨て札のユニット（コスト4以下）を1体、場によみがえらせる",on:p=>{const k=p.grave.map((x,i)=>[x,i]).reverse().find(([x])=>C[x].k==="u"&&C[x].c<=4&&x!=="west");if(k&&p.board.length<5){p.grave.splice(k[1],1);summonTok(p,k[0]);log(`ウェストが「${C[k[0]].n}」をよみがえらせた`)}}},
  elder:{n:"古のもの",k:"u",c:6,a:5,h:7,i:"🪼",tr:"神話",kw:["shield"],t:"盾。出現時：自分のほかのユニット全員 +1/+1",on:(p,u)=>p.board.forEach(x=>{if(x!==u){x.a++;x.h++;x.mh++}})},
- yog:{n:"ヨグ＝ソトースの門",k:"s",c:6,san:5,i:"🌀",tr:"魔導書",t:"おたがいの場のユニットを、ぜんぶ消す",fx:p=>{[...foe(p).board].forEach(u=>kill(foe(p),u));[...p.board].forEach(u=>kill(p,u))}},
+ yog:{n:"ヨグ＝ソトースの門",k:"s",c:6,san:5,i:"🌀",tr:"魔導書",req:2,t:"召喚：印2。おたがいの場のユニットを、ぜんぶ消す",fx:p=>{[...foe(p).board].forEach(u=>kill(foe(p),u));[...p.board].forEach(u=>kill(p,u))}},
  colour:{n:"隕石のかけら",k:"s",c:1,i:"☄️",t:"相手のユニット1体に1ダメージ。カードを1枚引く",tg:"enemy",fx:(p,t)=>{dmgU(foe(p),t,1);draw(p,1)}},
  lamp:{n:"古代の灯火",k:"s",c:3,i:"🪔",tr:"遺物",t:"正気度+3。自分のユニット全員の体力を2回復",fx:p=>{healSan(p,3);p.board.forEach(x=>x.h=Math.min(x.mh,x.h+2))}},
  // ── クトゥルフ神話技能でもらえるカード
  rlyeh:{n:"ルルイエの夢",k:"s",c:3,san:2,i:"🌊",tr:"魔導書",t:"相手の正気度を1D6減らす",fx:p=>loseSan(foe(p),DR("1D6",p),"ルルイエの夢")},
- spawn:{n:"クトゥルフの落とし子",k:"u",c:6,san:4,a:7,h:7,i:"🐙",tr:"神話",sc:"1/1D6",t:"出現時：相手は SANチェック 1/1D6"},
- awaken:{n:"大いなるクトゥルフの目覚め",k:"s",c:9,san:8,i:"🌀",tr:"魔導書",sc:"1D6/1D20",t:"相手リーダーに2D6ダメージ。相手は SANチェック 1D6/1D20",fx:p=>dmgL(foe(p),DR("2D6",p))},
+ spawn:{n:"クトゥルフの落とし子",k:"u",c:6,san:4,a:7,h:7,i:"🐙",tr:"神話",req:2,sc:"1/1D6",t:"召喚：印2。出現時：相手は SANチェック 1/1D6"},
+ awaken:{n:"大いなるクトゥルフの目覚め",k:"s",c:9,san:8,i:"🌀",tr:"魔導書",req:3,sc:"1D6/1D20",t:"召喚：印3。相手リーダーに2D6ダメージ。相手は SANチェック 1D6/1D20",fx:p=>dmgL(foe(p),DR("2D6",p))},
+
+ // ── 異端の司祭（相手を狂わせる）・旧支配者
+ blk:{n:"黒衣の信徒",k:"u",c:1,a:1,h:3,i:"🧎",tr:"教団",kw:["terror"],t:"恐怖"},
+ choir:{n:"狂気の聖歌隊",k:"u",c:3,a:2,h:3,i:"🎶",tr:"教団",kw:["terror"],t:"恐怖。出現時：相手の正気度-2",on:p=>loseSan(foe(p),2,"狂気の聖歌")},
+ altar:{n:"黒い祭壇",k:"u",c:3,a:0,h:5,ad:"0",i:"🛐",tr:"教団",kw:["shield"],t:"盾。自分のターンのはじめに、召喚の印+1",tick:p=>addMark(p,1,"黒い祭壇")},
+ knifeoff:{n:"生贄の短剣",k:"s",c:1,i:"🔪",tr:"教団",t:"自分のユニット1体を生贄にする（召喚の印+1）。カードを1枚引く",tg:"ally",fx:(p,t)=>{sacrifice(p,t);draw(p,1)}},
+ rites:{n:"召喚の儀式",k:"s",c:2,san:1,i:"🕯️",tr:"魔導書",t:"召喚の印+2",fx:p=>addMark(p,2,"召喚の儀式")},
+ mirror2:{n:"狂気の鏡",k:"s",c:2,i:"🪞",tr:"魔導書",t:"相手の正気度を1D4減らす。恐怖をもつユニットがいれば、さらに-1",fx:p=>loseSan(foe(p),DR("1D4",p)+(p.board.some(u=>hasK(u,"terror"))?1:0),"狂気の鏡")},
+ nyar:{n:"這い寄る混沌",k:"u",c:5,san:3,a:4,h:5,i:"👤",tr:"神話",req:2,kw:["terror"],sc:"1/1D4",t:"召喚：印2。恐怖。出現時：相手の手札を1枚捨てさせる。相手は SANチェック 1/1D4",on:p=>{const F=foe(p);if(F.hand.length){const id=F.hand.splice(Math.random()*F.hand.length|0,1)[0];F.grave.push(id);log(`這い寄る混沌が「${C[id].n}」を奪った`)}}},
+ king:{n:"黄衣の王",k:"u",c:6,san:3,a:5,h:5,i:"🎭",tr:"神話",req:2,kw:["terror"],sc:"1D3/1D8",t:"召喚：印2。恐怖。自分のターンのはじめに、相手の正気度-1。出現時：相手は SANチェック 1D3/1D8",tick:p=>loseSan(foe(p),1,"黄衣の王の戯曲")},
+ azath:{n:"アザトースの夢",k:"s",c:8,san:6,i:"🌌",tr:"魔導書",req:3,t:"召喚：印3。相手の正気度を2D6減らし、相手のユニット全員に1D3ダメージ",fx:p=>{const F=foe(p);const d=DR("1D3",p);[...F.board].forEach(u=>dmgU(F,u,d));loseSan(F,DR("2D6",p),"アザトースの夢")}},
  // ── 深きものの教団（あいて）
  cultist:{n:"狂信者",k:"u",c:1,a:1,h:1,i:"🧎",tr:"教団",t:"消滅時：相手の正気度-1",die:p=>loseSan(foe(p),1,"狂信者の呪い")},
  deep:{n:"深きもの",k:"u",c:2,a:2,h:2,i:"🐸",tr:"深きもの",t:"出現時：ほかの深きもの1体につき +1/+0",on:(p,u)=>{u.a+=p.board.filter(x=>x!==u&&C[x.id].tr==="深きもの").length}},
@@ -531,13 +543,14 @@ const C={
  vamp:{n:"宇宙からの色",k:"u",c:4,a:4,h:3,i:"🌈",tr:"神話",kw:["surp"],sc:"0/1D3",t:"奇襲。出現時：相手は SANチェック 0/1D3"},
  shog:{n:"ショゴス",k:"u",c:5,a:5,h:6,i:"🫧",tr:"神話",sc:"1/1D6",t:"出現時：相手は SANチェック 1/1D6"},
  hybrid:{n:"インスマスの長老",k:"u",c:4,a:3,h:5,i:"🐟",tr:"深きもの",kw:["shield"],t:"盾。消滅時：深きもの(2/2)を1体出す",die:p=>summonTok(p,"deep")},
- dagon:{n:"父なるダゴン",k:"u",c:7,a:7,h:8,i:"🐋",tr:"神話",sc:"1D3/1D10",boss:1,t:"出現時：相手のユニット全員に1D3ダメージ。相手は SANチェック 1D3/1D10",on:p=>{const d=DR("1D3",p);[...foe(p).board].forEach(u=>dmgU(foe(p),u,d))}},
+ dagon:{n:"父なるダゴン",k:"u",c:7,a:7,h:8,i:"🐋",tr:"神話",req:2,sc:"1D3/1D10",boss:1,t:"召喚：印2。出現時：相手のユニット全員に1D3ダメージ。相手は SANチェック 1D3/1D10",on:p=>{const d=DR("1D3",p);[...foe(p).board].forEach(u=>dmgU(foe(p),u,d))}},
  whisper:{n:"狂気の囁き",k:"s",c:2,i:"🌀",sc:"1/1D4",t:"相手は SANチェック 1/1D4"},
  curse:{n:"深海の呪い",k:"s",c:2,i:"🌊",t:"相手のユニット1体に1D4+1ダメージ",tg:"enemy",fx:(p,t)=>dmgU(foe(p),t,DR("1D4+1",p))},
 };
 for(const id in C){const c=C[id];if(c.k==='u'){if(!c.ad)c.ad=spec(c.a,DIE(c.c));if(!c.hd)c.hd=spec(c.h,DIE(c.c))}}
 const DECK_DET=["dog","dog","reporter","reporter","boxer","boxer","cop","cop","hunter","hunter","doctor","doctor","friends","friends","veteran","painter","painter","patient","patient","ghast","ghast","dynamite","dynamite","sign","sign","necro","necro","key","key","veteran"];
-const DECK_OP=["cultist","cultist","cultist","deep","deep","deep","ghoul","ghoul","priest","priest","warrior","warrior","warrior","migo","migo","vamp","vamp","shog","shog","hybrid","hybrid","dagon","whisper","whisper","curse","curse","deep","ghoul","priest","migo"];
+const DECK_OP=["cultist","cultist","cultist","deep","deep","deep","ghoul","ghoul","priest","priest","warrior","warrior","warrior","migo","migo","vamp","vamp","shog","shog","hybrid","hybrid","dagon","whisper","whisper","curse","curse","rites","choir","priest","migo"];
+const DECK_PRI=["blk","blk","blk","choir","choir","choir","altar","altar","priest","priest","priest","dog","dog","hybrid","ghast","knifeoff","rites","rites","rites","mirror2","mirror2","mirror2","whisper","whisper","sign","sign","curse","curse","nyar","king"];
 const CLASSES={
  det:{n:"探偵",i:"🕵️",col:"#3fd0b0",style:"協力者をならべて、数で押す",diff:"★☆☆ かんたん",deck:DECK_DET,
   sk:[{id:"look",n:"目星",i:"🔎",c:1,t:"山札の上3枚を見て、1枚を手札に",pick:"top"},{id:"gun",n:"拳銃",i:"🔫",c:2,t:"相手のユニットかリーダーに2ダメージ",tg:"foe"},{id:"psy",n:"精神分析",i:"🧠",c:2,t:"正気度を3回復"}]},
@@ -547,6 +560,8 @@ const CLASSES={
  doc:{n:"医師",i:"🩺",col:"#7ec8ff",style:"かたく守って、ねばって勝つ",diff:"★☆☆ かんたん",
   deck:["nurse","nurse","nurse","orderly","orderly","surgeon","surgeon","chief","chief","dog","dog","cop","cop","boxer","boxer","hunter","hunter","veteran","reporter","reporter","scalpel","scalpel","bandage","bandage","sedative","sedative","ward","ward","dynamite","sign"],
   sk:[{id:"aid",n:"応急手当",i:"💉",c:1,t:"自分のユニット1体の体力を3回復（体力の上限も+1）",tg:"ally"},{id:"pharm",n:"薬学",i:"🧪",c:2,t:"正気度+2。カードを1枚引く"},{id:"med",n:"医学",i:"🩻",c:1,t:"相手のユニット1体の攻撃力-2",tg:"foeU"}]},
+ pri:{n:"異端の司祭",i:"⛪",col:"#d9455f",foeSan:5,style:"相手を狂わせて、正気度を0にして勝つ（戦いのはじめに、相手の正気度-5）",diff:"★★★ むずかしい",deck:DECK_PRI,
+  sk:[{id:"blas",n:"冒涜のささやき",i:"👄",c:1,t:"相手の正気度-3"},{id:"sacr",n:"生贄",i:"🔪",c:1,t:"自分のユニット1体を生贄にして、その攻撃力+1だけ相手の正気度を減らす（召喚の印+1）",tg:"ally"},{id:"plague",n:"狂気の伝染",i:"🌀",c:2,t:"相手のユニット1体をおびえさせ（1ターン攻撃できない）、相手の正気度-1",tg:"foeU"}]},
  occ:{n:"オカルティスト",i:"🔮",col:"#c46bff",style:"わざと狂って、魔導書と怪物で一気に勝つ",diff:"★★★ むずかしい",
   deck:["acolyte","acolyte","acolyte","cat","cat","dog","dreamer","dreamer","painter","painter","patient","patient","byakhee","byakhee","ghast","sign","shambler","shambler","eibon","eibon","binding","binding","trap","trap","necro","necro","key","key","sign","dog"],
   sk:[{id:"occult",n:"オカルト",i:"📜",c:1,t:"山札から魔導書を1枚えらんで、手札に",pick:"tome"},{id:"rite",n:"儀式",i:"🕯️",c:1,san:2,t:"MP1と正気度2を払って、MP+3（差し引きMP+2）"},{id:"spell",n:"呪文",i:"📿",c:1,san:2,t:"MP1と正気度2を払って、カードを2枚引く"}]},
@@ -562,13 +577,16 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i]
 const wait=ms=>new Promise(r=>setTimeout(r,FAST?0:ms));
 const foe=p=>p===S.me?S.op:S.me;
 const who=p=>p===S.me?"あなた":"あいて";
-const lvl=p=>p.san<=10?2:p.san<=20?1:0;
+const MAD=p=>p.madAt||[20,10];
+const lvl=p=>{const m=MAD(p);return p.san<=m[1]?2:p.san<=m[0]?1:0};
 const awake=p=>lvl(p)>=1;
 const owner=u=>S.me.board.includes(u)?S.me:S.op;
 const A=u=>u.a+(lvl(owner(u))>=1?1:0);
 const LV=[null,{n:"狂気覚醒",i:"🌀",t:"ユニット全員 攻撃+1／「狂気覚醒中」のカードが強くなる"},{n:"深淵共鳴",i:"🌑",t:"さらに毎ターン カード+1枚・MP+1（でも正気度-1）"}];
 const hasK=(u,k)=>u.kw.includes(k);
-function side(name,face,list,o={}){const hp=o.hp||HP,sm=o.smax||SANMAX;return {name,face,hp,mhp:hp,san:sm,smax:sm,mp:0,maxmp:0,deck:shuf([...list]),hand:[],board:[],grave:[],skill:false,turns:0,luck:o.luck||0,bonusU:o.bonusU,mythU:o.mythU||0,mpBonus:o.mpBonus||0}}
+const foeSan=hp=>Math.max(10,Math.min(30,Math.round(hp*1.2)));
+const foeMad=sm=>[Math.round(sm*2/3),Math.round(sm/3)];
+function side(name,face,list,o={}){const hp=o.hp||HP,sm=o.smax||SANMAX;return {name,face,hp,mhp:hp,san:sm,smax:sm,mp:0,maxmp:0,deck:shuf([...list]),hand:[],board:[],grave:[],skill:false,turns:0,luck:o.luck||0,bonusU:o.bonusU,mythU:o.mythU||0,mpBonus:o.mpBonus||0,mark:0,madAt:o.foe?foeMad(sm):undefined}}
 let CL="det";
 function newGame(cl){
   snd.init();if(cl)CL=cl;const K=CLASSES[CL];SCREEN='game';
@@ -576,7 +594,7 @@ function newGame(cl){
   const dk=(hasSave&&SAVE.decks[CL]&&SAVE.decks[CL].length===30)?SAVE.decks[CL]:K.deck;
   const P=hasSave?playerOpts(CL):{luck:3};const D=hasSave?DIFF[SAVE.diff||"normal"]:DIFF.normal;
   SKILLS.me=buildSk(CL,P.lv||{});
-  S={me:side(K.n,K.i,dk,P),op:side("深きものの教団","🐙",DECK_OP,D.op),diff:D,turn:null,sel:null,mode:null,log:[],over:null,dice:[],pick:null};
+  S={me:side(K.n,K.i,dk,P),op:side("深きものの教団","🐙",DECK_OP,{...D.op,smax:foeSan(D.op.hp||HP),foe:1}),diff:D,turn:null,sel:null,mode:null,log:[],over:null,dice:[],pick:null};
   draw(S.me,3+(P.hand||0));draw(S.op,4);begin(S.me);
 }
 function log(t){S.log.push(t);if(S.log.length>60)S.log.shift()}
@@ -598,6 +616,8 @@ function kill(p,u){const i=p.board.indexOf(u);if(i<0)return;if(!FAST&&typeof PFX
 function dmgL(p,n){if(n<=0)return;p.hp=Math.max(0,p.hp-n);fx(p===S.me?"#meAv":"#opAv","-"+n,"#ff6b7a");snd.hit(n>=4);if(n>=4)shake();check()}
 function loseSan(p,n,why){if(n<=0)return;const was=lvl(p);p.san=Math.max(0,p.san-n);fx(p===S.me?"#meAv":"#opAv","正気-"+n,"#d48cff");snd.san();log(`${who(p)}：正気度-${n}（${why}）`);
   const now=lvl(p);if(now>was&&p.san>0){const L=LV[now];log(`${who(p)}は【${L.n}】に達した：${L.t}`);if(p===S.me){banner(`${L.i} ${L.n}<small>${L.t}</small>`,1);if(!FAST)PFX.mad(now)}snd.mad()}check()}
+function addMark(p,n,why){p.mark=(p.mark||0)+n;fx(p===S.me?"#meAv":"#opAv","印+"+n,"#ff7a8c");log(`${who(p)}：召喚の印+${n}（${why}）`)}
+function sacrifice(p,u){if(!u||!p.board.includes(u))return 0;const a=A(u);log(`${who(p)}は「${C[u.id].n}」を生贄にささげた`);kill(p,u);addMark(p,1,"生贄");if(!FAST&&typeof PFX!=="undefined")PFX.spell("rgba(200,40,60,.4)");return a}
 function healSan(p,n){p.san=Math.min(p.smax||SANMAX,p.san+n);fx(p===S.me?"#meAv":"#opAv","正気+"+n,"#7ef0c8")}
 function check(){if(S.over)return;if(S.op.hp<=0||S.op.san<=0){S.over="win";snd.win();if(!FAST)setTimeout(()=>PFX.win(),300)}else if(S.me.hp<=0||S.me.san<=0){S.over="lose";snd.lose();if(!FAST)PFX.lose()}}
 
@@ -617,11 +637,12 @@ function nextDice(){const o=S.dice[0];if(!o)return;const el=$("#dice");snd.dice(
 // ── ターン
 function begin(p){
   S.turn=p===S.me?"me":"op";p.turns++;
+  if(p===S.me&&p.turns===1&&CLASSES[CL]&&CLASSES[CL].foeSan){const n=CLASSES[CL].foeSan;S.op.san=Math.max(1,S.op.san-n);log(`異端の司祭の気配：あいての正気度-${n}`)}
   p.maxmp=Math.min(10,p.maxmp+1);p.mp=p.maxmp+(p.mpBonus||0);p.skill=false;
   p.board.forEach(u=>{u.sick=false;u.done=false;u.born=false;if(u.fear){u.fear=0;u.done=true}const c=C[u.id];if(c.tick)c.tick(p)});
   if(p.turns>1||p===S.op)draw(p,1);
   if(p.relics)relicTurn(p);
-  if(lvl(p)===2){draw(p,1);p.mp+=1;log(`${who(p)}：深淵共鳴でカード+1・MP+1`);loseSan(p,1,"深淵に呑まれていく")}
+  if(lvl(p)===2){if(p.madAt){loseSan(p,1,"深淵に呑まれていく")}else{draw(p,1);p.mp+=1;log(`${who(p)}：深淵共鳴でカード+1・MP+1`);loseSan(p,1,"深淵に呑まれていく")}}
   S.sel=null;S.mode=null;S.pick=null;check();render();
   if(!S.over)banner(p===S.me?"あなたのターン":"あいてのターン");
   if(p===S.op&&!S.over)ai();
@@ -631,10 +652,10 @@ function endTurn(){if(S.turn!=="me"||busy||S.over)return;snd.click();begin(S.op)
 // ── 行動（共通）
 function canPay(p,c){return p.mp>=c.c&&(!c.san||p.san>c.san)}
 function needsTarget(c,p){if(c.tg==="enemy")return foe(p).board.length>0;if(c.tg==="ally")return p.board.length>0;return true}
-function playable(p,id){const c=C[id];if(!canPay(p,c))return false;if(c.k==="u")return p.board.length<5;return needsTarget(c,p)}
+function playable(p,id){const c=C[id];if(!canPay(p,c))return false;if(c.req&&(p.mark||0)<c.req)return false;if(c.k==="u")return p.board.length<5;return needsTarget(c,p)}
 function play(p,hi,t){
   const id=p.hand[hi],c=C[id];if(!playable(p,id))return false;
-  p.mp-=c.c;p.hand.splice(hi,1);if(c.san)loseSan(p,c.san,`${c.n}の代償`);
+  p.mp-=c.c;p.hand.splice(hi,1);if(c.req){p.mark-=c.req;log(`${who(p)}：召喚の印を${c.req}つ使って、${c.n}を呼びだした`);if(p===S.me&&!FAST)banner(`🌑 ${c.n}<small>召喚の印を${c.req}つささげた</small>`,1)}if(c.san)loseSan(p,c.san,`${c.n}の代償`);
   log(`${who(p)}：${c.n}`);snd.play();if(!FAST&&c.k==="s")PFX.spell(c.tr==="魔導書"||c.tr==="神話"?"rgba(150,60,220,.45)":c.tr==="遺物"?"rgba(230,180,80,.4)":"rgba(120,200,190,.35)");if(!FAST&&c.k==="u"&&p===S.op)setTimeout(()=>{const uu=p.board[p.board.length-1];if(uu)PFX.summon(`[data-u="${uu.u}"]`,"#ff6b7a")},140);
   if(c.k==="u"){const u=mkU(id,p);p.board.push(u);if(p===S.me)S.lastU=u;if(c.on)c.on(p,u);if(c.sc)sanCheck(foe(p),c.sc,`${c.n}を見た`)}
   else{p.grave.push(id);if(c.fx)c.fx(p,t);if(c.sc)sanCheck(foe(p),c.sc,c.n)}
@@ -644,7 +665,7 @@ const canAtk=u=>!u.done&&!u.fear&&(!u.sick||hasK(u,"surp"));
 function legal(p,u){const e=foe(p);const sh=e.board.filter(x=>hasK(x,"shield"));return {units:canAtk(u)?(sh.length?sh:e.board):[],leader:canAtk(u)&&!sh.length}}
 function attack(p,u,t){
   const e=foe(p);u.done=true;snd.atk();if(!FAST&&typeof PFX!=="undefined")PFX.slash(`[data-u="${u.u}"]`,t==="L"?(e===S.me?"#meAv":"#opAv"):`[data-u="${t.u}"]`);
-  if(t==="L"){const ua=A(u);dmgL(e,ua);log(`${C[u.id].n}がリーダーを攻撃（${ua}）`);return}
+  if(t==="L"){const ua=A(u);if(hasK(u,"terror")){loseSan(e,ua+2,`${C[u.id].n}の恐怖`);log(`${C[u.id].n}が恐怖をあたえた（正気度-${ua+2}）`);return}dmgL(e,ua);log(`${C[u.id].n}がリーダーを攻撃（${ua}）`);return}
   const ua=A(u),ta=A(t);log(`${C[u.id].n} ⚔ ${C[t.id].n}`);dmgU(e,t,ua);dmgU(p,u,ta);check();
 }
 const skOK=(p,sk)=>!p.skill&&p.mp>=sk.c&&(!sk.san||p.san>sk.san);
@@ -678,7 +699,13 @@ function useSkill(p,sk,t){
   if(sk.id==="navi"){draw(p,1);p.mp+=1}
   if(sk.id==="library"&&t!=null){const k=p.deck.lastIndexOf(t);if(k>=0&&p.hand.length<9){p.deck.splice(k,1);p.hand.push(t);log(`図書館：「${C[t].n}」を手に入れた`)}}
   if(sk.id==="look"||sk.id==="dig"||sk.id==="occult"){if(t!=null&&p.hand.length<9){const src=sk.id==="dig"?p.grave:p.deck;const k=src.lastIndexOf(t);if(k>=0){src.splice(k,1);p.hand.push(t);log(`${who(p)}は「${C[t].n}」を手に入れた`)}}}
-  if(sk.id==="ritual")summonTok(p,"cultist");
+  if(sk.id==="blas")loseSan(F,sk.v||3,"冒涜のささやき");
+  if(sk.id==="sacr"&&t){const a=sacrifice(p,t);loseSan(F,a+(sk.v||1),"生贄の儀式")}
+  if(sk.id==="plague"&&t){t.fear=1;fx(`[data-u="${t.u}"]`,"恐怖","#d48cff");loseSan(F,sk.v||1,"狂気の伝染")}
+  if(sk.id==="mass"&&p.board.length<5)summonTok(p,"blk");
+  if(sk.id==="hymn"){const d=DR("1D2",p);[...F.board].forEach(u=>dmgU(F,u,d));loseSan(F,DR("1D3",p),"狂える歌")}
+  if(sk.id==="gate")addMark(p,2,"門の向こう");
+  if(sk.id==="ritual"){summonTok(p,"cultist");addMark(p,1,"召喚儀式")}
   if(sk.id==="murmur")loseSan(foe(p),1,"狂気の囁き");
   check();return true;
 }
@@ -689,7 +716,8 @@ const RARITY={dog:"C",reporter:"C",boxer:"C",cop:"C",hunter:"R",doctor:"R",frien
  assist:"C",porter:"C",guide:"C",prof:"E",mummy:"R",idol:"C",dagger:"C",tablet:"R",scarab:"R",statue:"E",
  nurse:"C",orderly:"C",surgeon:"R",chief:"E",scalpel:"C",bandage:"C",sedative:"R",ward:"R",
  acolyte:"C",cat:"C",dreamer:"R",byakhee:"R",shambler:"E",eibon:"R",binding:"R",trap:"E",
- librarian:"R",colour:"C",lamp:"R",carter:"E",west:"E",elder:"M",yog:"M"};
+ librarian:"R",colour:"C",lamp:"R",carter:"E",west:"E",elder:"M",yog:"M",
+ blk:"C",knifeoff:"C",rites:"C",choir:"R",altar:"R",mirror2:"R",nyar:"M",king:"M",azath:"M"};
 const CARDCL={friends:"det",assist:"arc",porter:"arc",guide:"arc",prof:"arc",mummy:"arc",idol:"arc",dagger:"arc",tablet:"arc",scarab:"arc",statue:"arc",lamp:"arc",
  nurse:"doc",orderly:"doc",surgeon:"doc",chief:"doc",scalpel:"doc",bandage:"doc",sedative:"doc",ward:"doc",
  acolyte:"occ",cat:"occ",dreamer:"occ",byakhee:"occ",shambler:"occ",eibon:"occ",binding:"occ",trap:"occ"};
@@ -702,7 +730,8 @@ let SAVE=null,MEMSAVE=null,SCREEN="title",PK=null,DKCL="det";
 function defaultSave(){const col={};Object.values(CLASSES).forEach(k=>{const cnt={};k.deck.forEach(x=>cnt[x]=(cnt[x]||0)+1);for(const x in cnt)col[x]=Math.max(col[x]||0,cnt[x])});
   const decks={};for(const k in CLASSES)decks[k]=[...CLASSES[k].deck];return {coins:100,col,decks,wins:0,packs:0}}
 function load(){let d=null;try{const t=localStorage.getItem(KEY);if(t)d=JSON.parse(t)}catch(e){d=MEMSAVE}SAVE=d||defaultSave();
-  for(const k in CLASSES)if(!SAVE.decks[k])SAVE.decks[k]=[...CLASSES[k].deck]}
+  for(const k in CLASSES)if(!SAVE.decks[k])SAVE.decks[k]=[...CLASSES[k].deck];
+  for(const k in CLASSES){const cnt={};CLASSES[k].deck.forEach(x=>cnt[x]=(cnt[x]||0)+1);for(const x in cnt)SAVE.col[x]=Math.max(SAVE.col[x]||0,cnt[x])}}
 function save(){MEMSAVE=SAVE;try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}}
 load();
 function reward(win){if(S.rewarded)return 0;S.rewarded=1;const D=S.diff||DIFF.normal;const n=Math.round((win?40+(lvl(S.me)===2?10:0):15)*D.coin);SAVE.coins+=n;
@@ -805,8 +834,9 @@ const TREE={
  det:[{id:"look",n:"目星",i:"🔎",max:2,d:l=>`見る枚数 ${3+l}枚`},{id:"gun",n:"拳銃",i:"🔫",max:2,d:l=>`ダメージ ${DSET.gun[l]}`},{id:"psy",n:"精神分析",i:"🧠",max:2,d:l=>`正気度 +${3+l}`}],
  arc:[{id:"dig",n:"考古学",i:"📖",max:1,d:l=>`MP ${2-l}で使える`},{id:"pick",n:"つるはし",i:"⛏️",max:2,d:l=>`ダメージ ${1+l}`},{id:"map",n:"地図",i:"🗺️",max:2,d:l=>l>=2?"MP1で2枚引く":l?"MP1で1枚引く":"MP2で1枚引く"}],
  doc:[{id:"aid",n:"応急手当",i:"💉",max:2,d:l=>`体力を ${3+l}回復`},{id:"pharm",n:"薬学",i:"🧪",max:2,d:l=>`正気度 +${2+l}`},{id:"med",n:"医学",i:"🩻",max:2,d:l=>`攻撃力 -${2+l}`}],
+ pri:[{id:"blas",n:"冒涜のささやき",i:"👄",max:2,d:l=>`正気度 -${3+l}`},{id:"sacr",n:"生贄",i:"🔪",max:2,d:l=>`攻撃力+${1+l}だけ正気度を減らす`},{id:"plague",n:"狂気の伝染",i:"🌀",max:2,d:l=>`正気度 -${1+l}`}],
  occ:[{id:"occult",n:"オカルト",i:"📜",max:1,d:l=>`MP ${1-l}で使える`},{id:"rite",n:"儀式",i:"🕯️",max:2,d:l=>`MP +${3+l}`},{id:"spell",n:"呪文",i:"📿",max:1,d:l=>`カードを${2+l}枚引く`}]};
-const MYTH_UNLOCK=[{at:1,id:"rlyeh",n:2},{at:3,id:"spawn",n:2},{at:6,id:"awaken",n:1}];
+const MYTH_UNLOCK=[{at:1,id:"rlyeh",n:2},{at:2,id:"rites",n:2},{at:3,id:"spawn",n:2},{at:6,id:"awaken",n:1}];
 const MYTHCARDS=["rlyeh","spawn","awaken"];
 Object.assign(RARITY,{rlyeh:"E",spawn:"M",awaken:"M"});
 function gmyth(){if(SAVE.myth==null){SAVE.myth=Math.max(0,...Object.values(SAVE.prog||{}).map(g=>g.myth||0))}return SAVE.myth}
@@ -828,6 +858,9 @@ function buildSk(cl,lv){const l=id=>lv[id]||0;const eq=typeof SAVE!=="undefined"
   if(s.id==="med"){s.v=2+l("med");s.t=`相手のユニット1体の攻撃力-${s.v}`}
   if(s.id==="occult"){s.c=1-l("occult")}
   if(s.id==="rite"){s.v=3+l("rite");s.t=`MP1と正気度2を払って、MP+${s.v}`}
+  if(s.id==="blas"){s.v=3+l("blas");s.t=`相手の正気度-${s.v}`}
+  if(s.id==="sacr"){s.v=1+l("sacr");s.t=`自分のユニット1体を生贄にして、その攻撃力+${s.v}だけ相手の正気度を減らす（召喚の印+1）`}
+  if(s.id==="plague"){s.v=1+l("plague");s.t=`相手のユニット1体をおびえさせ（1ターン攻撃できない）、相手の正気度-${s.v}`}
   if(s.id==="spell"){s.v=2+l("spell");s.t=`MP1と正気度2を払って、カードを${s.v}枚引く`}
   return s}).concat(cs?[{...cs}]:[]).concat(gmyth()>=1?[{id:"mythos",n:"クトゥルフ神話",i:"🌑",c:cl==="occ"?2:3,san:3,tg:"foe",d:mythDie(),t:`MP${cl==="occ"?2:3}と正気度3を払って、相手のユニットかリーダーに${mythDie()}ダメージ（神話技能で強くなる）${cl==="occ"?"。オカルティストはMPが1少ない":""}`}]:[])}
 let TRCL="det";
@@ -874,6 +907,7 @@ const SKX={
  det:[{id:"lock",n:"鍵開け",i:"🗝️",c:1,t:"山札からスペルを1枚、手札に",at:3},{id:"listen",n:"聞き耳",i:"👂",c:2,t:"相手の手札を1枚、ランダムに捨てさせる",at:5},{id:"volley",n:"連射",i:"🎯",c:4,t:"相手のユニット全員に1D3ダメージ",at:8}],
  arc:[{id:"history",n:"歴史",i:"🏛️",c:1,t:"捨て札3枚ごとにMP+1（最大+3）",at:3},{id:"climb",n:"登攀",i:"🧗",c:1,t:"自分のユニット1体を+1/+0して「奇襲」をつける（すぐ攻撃できる）",tg:"ally",at:5},{id:"appraise",n:"遺物鑑定",i:"🔍",c:2,t:"捨て札のスペルを2枚、手札にもどす",at:8}],
  doc:[{id:"transfuse",n:"輸血",i:"🩸",c:2,t:"自分の耐久力を4回復",at:3},{id:"hypno",n:"催眠術",i:"💤",c:2,t:"相手のユニット1体を眠らせる（次のターン攻撃できない）",tg:"foeU",at:5},{id:"revive",n:"蘇生",i:"⚕️",c:4,t:"捨て札のユニットを1体、場によみがえらせる",at:8}],
+ pri:[{id:"mass",n:"黒いミサ",i:"🕯️",c:2,t:"「黒衣の信徒」（恐怖）を場に呼びだす",at:3},{id:"hymn",n:"狂える歌",i:"🎵",c:3,san:1,t:"相手のユニット全員に1D2ダメージ。相手の正気度を1D3減らす",at:5},{id:"gate",n:"門の向こう",i:"🌑",c:3,san:3,t:"召喚の印+2",at:8}],
  occ:[{id:"vision",n:"幻視",i:"👁️",c:2,san:1,t:"相手の正気度を1D4減らす",at:3},{id:"summon",n:"召喚",i:"🌑",c:3,san:2,t:"「従えた夜のゴーント」を場に呼びだす",at:5},{id:"death",n:"死の呪文",i:"💀",c:4,san:4,t:"相手のユニット1体を消す",tg:"foeU",at:8}]};
 const SKC=[{id:"dodge",n:"回避",i:"🏃",c:1,t:"自分のユニット1体に「盾」をつける",tg:"ally",at:5},{id:"luckc",n:"幸運",i:"🍀",c:0,t:"幸運（振りなおし）+1",at:10},{id:"persuade",n:"説得",i:"🗣️",c:2,t:"相手のユニット1体を、相手の手札にもどす",tg:"foeU",at:15},{id:"navi",n:"ナビゲート",i:"🧭",c:1,t:"カードを1枚引いて、MP+1",at:20},{id:"library",n:"図書館",i:"📖",c:2,t:"山札から好きなカードを1枚えらんで手札に",pick:"deck",at:25}];
 const LVMAX=10,needXP=lv=>15*lv;
@@ -899,7 +933,7 @@ const RELICS={
 const OP_EASY=["cultist","cultist","cultist","cultist","deep","deep","deep","deep","ghoul","ghoul","ghoul","priest","priest","whisper","whisper","curse","curse","warrior","warrior","migo"];
 const ROOMS={battle:{n:"戦闘",i:"⚔️",t:"教団の信者たち"},elite:{n:"強敵",i:"💀",t:"手ごわい敵。遺物が手に入る"},event:{n:"事件",i:"❓",t:"なにかが起きる…"},rest:{n:"隠れ家",i:"🕯️",t:"休んで回復する"},shop:{n:"骨董屋",i:"🏺",t:"カードや遺物を買える"},boss:{n:"ボス",i:"🐋",t:"父なるダゴン"}};
 const FLOORS=10; // 10階ごとにボス（無限）
-const BOSSES=[{n:"父なるダゴン",f:"🐋",extra:["dagon","dagon","shog"]},{n:"母なるヒュドラ",f:"🐋",extra:["dagon","hybrid","hybrid","warrior"]},{n:"南極のショゴス",f:"🫧",extra:["shog","shog","shog","migo"]},{n:"ミ＝ゴの女王",f:"🦂",extra:["migo","migo","migo","vamp","vamp"]},{n:"宇宙からの色",f:"🌈",extra:["vamp","vamp","vamp","shog","dagon"]}];
+const BOSSES=[{n:"父なるダゴン",f:"🐋",extra:["dagon","dagon","shog"]},{n:"母なるヒュドラ",f:"🐋",extra:["dagon","hybrid","hybrid","warrior"]},{n:"南極のショゴス",f:"🫧",extra:["shog","shog","shog","migo"]},{n:"ミ＝ゴの女王",f:"🦂",extra:["migo","migo","migo","vamp","vamp"]},{n:"宇宙からの色",f:"🌈",extra:["vamp","vamp","vamp","shog","dagon"]},{n:"黄衣の王",f:"🎭",extra:["king","king","nyar","rites","rites","choir","choir"]}];
 const tier=f=>Math.floor((f-1)/10)+1;
 const bossOf=f=>BOSSES[(tier(f)-1)%BOSSES.length];
 let RUN=null;
@@ -921,7 +955,7 @@ function runBattle(k){const cl=RUN.cl,K=CLASSES[cl],P=playerOpts(cl);CL=cl;SCREE
   const opd=k==="battle"?{hp:7+RUN.floor+3*(T-1),deck:OP_EASY,n:"教団の信者たち",f:"🧑‍🤝‍🧑"}:k==="elite"?{hp:15+RUN.floor+3*(T-1),deck:DECK_OP,n:"インスマスの長老会",f:"🐟"}:{hp:26+8*(T-1),deck:[...DECK_OP,...B_.extra],n:B_.n,f:B_.f};
   SKILLS.me=buildSk(cl,P.lv||{});const R_=RUN.relics;
   const me=side(K.n,K.i,RUN.deck,{...P,hp:RUN.mhp,luck:P.luck+(R_.includes("clover")?1:0)});me.hp=RUN.hp;me.san=Math.min(RUN.san,RUN.smax);me.smax=RUN.smax;me.relics=R_;
-  const bu=D.op.bonusU||{a:0,h:0};const op=side(opd.n,opd.f,opd.deck,{hp:opd.hp,bonusU:{a:bu.a+sc.a,h:bu.h+sc.h},mpBonus:T>=3?1:0});
+  const bu=D.op.bonusU||{a:0,h:0};const op=side(opd.n,opd.f,opd.deck,{hp:opd.hp,smax:foeSan(opd.hp),foe:1,bonusU:{a:bu.a+sc.a,h:bu.h+sc.h},mpBonus:T>=3?1:0});
   S={me,op,turn:null,sel:null,mode:null,log:[],over:null,dice:[],pick:null,run:k,diff:D};
   if(k==="boss"){const i=op.deck.lastIndexOf("dagon");op.deck.splice(i,1);op.deck.splice(Math.max(0,op.deck.length-6),0,"dagon")}
   if(R_.includes("salt"))me.san=Math.min(me.smax,me.san+3);
@@ -1150,7 +1184,47 @@ Object.assign(ART,{
 
 const artSvg=(id,cls="sv")=>ART[id]?`<svg viewBox="0 0 100 100" class="${cls}">${ART[id]}</svg>`:"";
 const FACE_ART={"🕵️":"det","🧑‍🏫":"arc","🩺":"doc","🔮":"occ","🐙":"cultist","🧑‍🤝‍🧑":"cultist","🐟":"hybrid","🐋":"dagon","🫧":"shog","🦂":"migo","🌈":"vamp"};
-
+// 異端の司祭と、旧支配者たちの手描きSVG（木版画ふう）
+Object.assign(ART,{
+ pri:`${A_halo(38,42)}<path d="M50 10 Q28 14 26 48 L16 100 H84 L74 48 Q72 14 50 10Z" fill="${AK}"/><path d="M50 20 Q38 24 38 44 Q42 54 50 54 Q58 54 62 44 Q62 24 50 20Z" fill="#000"/>
+  <path d="M43 41 l4 1.5 M57 41 l-4 1.5" stroke="#d9455f" stroke-width="2.2" stroke-linecap="round"/><path d="M45 49 Q50 52 55 49" stroke="${AB}" stroke-width="1" fill="none" opacity=".6"/>
+  <path d="M50 58 V96 M40 66 H60" stroke="#d9455f" stroke-width="2"/><circle cx="50" cy="66" r="5" fill="none" stroke="#d9455f" stroke-width="1.4"/>
+  <path d="M22 78 Q14 70 18 60 M78 78 Q86 70 82 60" stroke="${AB}" stroke-width="1" fill="none" opacity=".5"/>
+  <path d="M30 30 L24 22 M70 30 L76 22 M50 10 V4" stroke="${AB}" stroke-width="1.2" opacity=".6"/>`,
+ blk:`${A_halo()}<path d="M50 14 Q34 18 32 46 L26 98 H74 L68 46 Q66 18 50 14Z" fill="${AK}"/><path d="M50 24 Q41 27 41 44 Q45 51 50 51 Q55 51 59 44 Q59 27 50 24Z" fill="#000"/>
+  <circle cx="46" cy="41" r="1.4" fill="#d9455f"/><circle cx="54" cy="41" r="1.4" fill="#d9455f"/><path d="M38 62 Q50 58 62 62" stroke="${AB}" stroke-width="1" fill="none" opacity=".5"/>
+  <path d="M42 74 Q36 82 40 92 M58 74 Q64 82 60 92" stroke="${AB}" stroke-width="1" fill="none" opacity=".4"/><path d="M47 62 V70 M44 66 H50" stroke="${AB}" stroke-width="1.2"/>`,
+ choir:`${A_halo(36,48)}${[24,50,76].map((x,i)=>`<path d="M${x} ${26+i%2*6} Q${x-11} ${30+i%2*6} ${x-12} ${54+i%2*6} L${x-15} 98 H${x+15} L${x+12} ${54+i%2*6} Q${x+11} ${30+i%2*6} ${x} ${26+i%2*6}Z" fill="${AK}"/><ellipse cx="${x}" cy="${44+i%2*6}" rx="3" ry="4.5" fill="#000"/><path d="M${x-3} ${40+i%2*6} l2 .6 M${x+3} ${40+i%2*6} l-2 .6" stroke="#d9455f" stroke-width="1.4" stroke-linecap="round"/>`).join("")}
+  ${[0,1,2].map(i=>`<path d="M${36+i*14} ${18-i*2} q3 -6 0 -10 v10" stroke="${AB}" stroke-width="1.2" fill="none" opacity="${.9-i*.2}"/><ellipse cx="${34+i*14}" cy="${19-i*2}" rx="2.4" ry="1.7" fill="${AB}" opacity="${.9-i*.2}"/>`).join("")}`,
+ altar:`${A_halo(32,40)}<path d="M18 62 H82 L78 70 H22Z" fill="${AK}"/><rect x="26" y="70" width="48" height="24" fill="${AK}"/><path d="M30 76 H70 M30 84 H70" stroke="${AB}" stroke-width=".8" opacity=".4"/>
+  <path d="M10 96 H90" stroke="${AK}" stroke-width="5"/><path d="M50 74 l4 8 h-8z" fill="none" stroke="#d9455f" stroke-width="1.2"/>
+  <rect x="30" y="44" width="5" height="18" fill="${AB}"/><rect x="65" y="44" width="5" height="18" fill="${AB}"/><path d="M32.5 44 Q29 38 32.5 33 Q36 38 32.5 44Z M67.5 44 Q64 38 67.5 33 Q71 38 67.5 44Z" fill="#ffd76a"/>
+  <path d="M42 60 Q50 50 58 60" fill="#d9455f" opacity=".85"/><path d="M47 58 q3-4 6 0" stroke="${AK}" stroke-width="1" fill="none"/>`,
+ knifeoff:`${A_halo()}<path d="M24 82 L70 24 L78 30 L34 86Z" fill="${AB}"/><path d="M70 24 L84 12 L78 30Z" fill="${AB}"/><path d="M28 78 L36 84" stroke="${AK}" stroke-width="1"/>
+  <path d="M20 76 L38 92" stroke="${AK}" stroke-width="7" stroke-linecap="round"/><path d="M14 92 L26 82" stroke="${AK}" stroke-width="6" stroke-linecap="round"/><circle cx="12" cy="94" r="4" fill="${AK}"/>
+  <path d="M52 50 q2 8 -1 14 M58 44 q3 7 1 12" stroke="#c0485a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="50" cy="68" r="2" fill="#c0485a"/><circle cx="59" cy="60" r="1.6" fill="#c0485a"/>`,
+ rites:`<circle cx="50" cy="50" r="40" fill="${AK}"/><circle cx="50" cy="50" r="34" fill="none" stroke="#d9455f" stroke-width="1.4"/><circle cx="50" cy="50" r="28" fill="none" stroke="${AB}" stroke-width=".8" opacity=".6"/>
+  <path d="M50 22 L66 72 L24 41 H76 L34 72Z" fill="none" stroke="#d9455f" stroke-width="1.6"/>${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<path d="M${50+37*Math.cos(a)} ${50+37*Math.sin(a)} l${3*Math.cos(a+1.6)} ${3*Math.sin(a+1.6)}" stroke="${AB}" stroke-width="1.4"/>`}).join("")}
+  <circle cx="50" cy="50" r="4" fill="#ffd76a"/><path d="M14 92 Q50 84 86 92" stroke="${AB}" stroke-width="1" fill="none" opacity=".4"/>`,
+ mirror2:`${A_halo(36,44)}<ellipse cx="50" cy="46" rx="24" ry="32" fill="${AK}"/><ellipse cx="50" cy="46" rx="19" ry="27" fill="#141018"/>
+  <path d="M40 30 L56 58 M58 32 L44 52 L52 66" stroke="${AB}" stroke-width="1" fill="none" opacity=".7"/><ellipse cx="50" cy="44" rx="6" ry="4" fill="#d9455f" opacity=".7"/><circle cx="50" cy="44" r="1.8" fill="#000"/>
+  <path d="M42 78 L36 96 H64 L58 78" fill="${AK}"/><path d="M30 18 Q50 8 70 18" stroke="${AB}" stroke-width="1.2" fill="none" opacity=".6"/>`,
+ nyar:`<circle cx="50" cy="42" r="34" fill="${AB}" opacity=".12"/><path d="M50 8 Q24 30 30 62 Q20 80 8 100 H92 Q80 80 70 62 Q76 30 50 8Z" fill="${AK}"/>
+  <path d="M50 18 Q38 32 40 50 Q50 58 60 50 Q62 32 50 18Z" fill="#000"/><path d="M44 36 q6 3 12 0" stroke="#d9455f" stroke-width="1.6" fill="none"/>
+  ${[0,1,2,3,4].map(i=>`<path d="M${30+i*10} 64 q${(i%2?6:-6)} 14 ${(i%2?-2:2)} 34" stroke="${AB}" stroke-width="1.2" fill="none" opacity=".45"/>`).join("")}
+  <path d="M22 26 Q12 20 14 8 M78 26 Q88 20 86 8 M36 14 Q32 6 36 0 M64 14 Q68 6 64 0" stroke="${AK}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="50" cy="44" r="2.2" fill="#ffd76a"/>`,
+ king:`<circle cx="50" cy="40" r="34" fill="#e8c34a" opacity=".16"/><path d="M50 12 Q30 16 28 46 Q24 70 14 100 H86 Q76 70 72 46 Q70 16 50 12Z" fill="#c9a43a"/>
+  <path d="M28 46 Q24 70 14 100 M72 46 Q76 70 86 100 M38 60 Q36 80 30 100 M62 60 Q64 80 70 100" stroke="${AK}" stroke-width="1.4" fill="none" opacity=".7"/>
+  <path d="M50 18 Q38 22 38 42 Q44 52 50 52 Q56 52 62 42 Q62 22 50 18Z" fill="${AK}"/><ellipse cx="50" cy="38" rx="9" ry="11" fill="#efe3c4"/><path d="M45 36 h3 M52 36 h3 M47 44 q3 1.5 6 0" stroke="${AK}" stroke-width="1.4"/>
+  <path d="M38 14 L42 4 L46 12 L50 2 L54 12 L58 4 L62 14Z" fill="#e8c34a" stroke="${AK}" stroke-width=".8"/>
+  <path d="M50 64 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1z" fill="${AK}"/>`,
+ azath:`<circle cx="50" cy="50" r="46" fill="#000"/>${[38,30,22,14].map((r,i)=>`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${i%2?"#a86be0":AB}" stroke-width="${1.6-i*.25}" stroke-dasharray="${4+i*3} ${3+i}" opacity="${.85-i*.12}"/>`).join("")}
+  <circle cx="50" cy="50" r="8" fill="#a86be0"/><circle cx="50" cy="50" r="3.5" fill="${AB}"/>
+  ${[0,1,2,3,4,5,6,7,8,9].map(i=>{const a=i*.63,r=20+i*2.6;return `<circle cx="${50+r*Math.cos(a)}" cy="${50+r*Math.sin(a)}" r="${1+i%3*.6}" fill="${AB}" opacity=".8"/>`}).join("")}
+  <path d="M8 86 q8 -8 16 0 t16 0 M60 90 q8 -8 16 0 t16 0" stroke="#a86be0" stroke-width="1.2" fill="none" opacity=".6"/>`,
+});
+FACE_ART["⛪"]="pri";FACE_ART["🎭"]="king";
 /* ===========================================================
    手描きアイコン（絵文字のかわり）。24x24・真鍮の線＋墨のぬり
 =========================================================== */
@@ -1256,10 +1330,11 @@ news:`<rect x="3.5" y="5" width="15" height="14.5" fill="${IB}" stroke="${IK}"/>
 dot:`<circle cx="12" cy="12" r="6" fill="var(--dc)" stroke="${IK}"/><circle cx="10" cy="10" r="1.6" fill="${IB}" stroke="none" opacity=".6"/>`,
 sigil:`<circle cx="12" cy="12" r="8.5" fill="${ID}"/><path d="M12 4.5l4.4 13.5L5 9.7h14L7.6 18z" fill="none" stroke-width="1.2"/><circle cx="12" cy="12" r="1.3" fill="${IR}" stroke="none"/>`,
 coat:`<circle cx="12" cy="5" r="2.6" fill="${ID}"/><path d="M8 3.5h8l-1-1.5H9z" fill="${IK}"/><path d="M7.5 9.5L12 8l4.5 1.5 1.5 11.5H6z" fill="${ID}"/><path d="M12 8l-1 13M12 8l1.5 4.5" /><path d="M4 22l1-2M20 22l-1-2M6 18l-1 2M18 18l1 2" stroke="${IU}" opacity=".7"/>`,
+mouth:`<path d="M3 12q4.5-5 9-2.5q4.5-2.5 9 2.5q-4.5 6-9 6t-9-6z" fill="#b8343c" stroke="${IK}"/><path d="M5 12q7 2 14 0" stroke="${ID}"/><path d="M8 4l1 2M12 3v2.5M16 4l-1 2" stroke="${IP}"/>`,
 zombie:`<circle cx="11" cy="5.5" r="2.6" fill="${ID}"/><path d="M8 10q3-1.5 5 0l1.5 5-2 6M9 11l-1 4 -1.5 6M13 10.5h6M13 12.5h6" fill="none" stroke-width="1.8"/>`,
 };
 // 絵文字 → アイコン名
-const EMO={"🪙":"coin","💰":"pouch","🎲":"dice","🧠":"brain","🌀":"spiral","🕯":"candle","🌙":"moon","🌑":"darkmoon","🩸":"drop","👁":"eye","🃏":"card","🎰":"pack","📦":"box","🎁":"gift","🍀":"clover","⭐":"star","🌟":"gstar","💀":"skull","🎓":"cap","🐙":"octo","🗺":"map","📜":"scroll","📖":"book","📚":"books","📕":"tome","⚔":"swords","🗡":"dagger","🔪":"knife","🔫":"gun","🏹":"bow","🎯":"target","❤":"heart","🩹":"bandage","💉":"syringe","💊":"pill","🧪":"flask","🩺":"stetho","🩻":"xray","⚕":"caduceus","🔎":"lens","🔍":"lens","🗝":"key","🔒":"lock","🔓":"unlock","✅":"check","❓":"quest","⚠":"warn","✉":"mail","📬":"mail","⚙":"gear","🎵":"note","🔇":"mute","🔔":"bell","🏳":"flag","🛡":"shield","🪦":"tomb","🗑":"bin","🔥":"fire","🫖":"cup","🛏":"bed","🎣":"hook","🧂":"salt","🔦":"lamp","🏆":"trophy","👑":"crown","⬆":"up","⬇":"down","▶":"tri","🌐":"globe","🌳":"tree","🧍":"person","🚶":"walk","🏃":"run","🙏":"pray","🙇":"bow2","🙈":"hide","🎒":"pack2","🧭":"compass","⛏":"pick","📿":"beads","🔮":"orb","🏛":"temple","🧗":"rope","👂":"ear","💤":"zzz","🗣":"speak","💎":"gem","⏳":"hglass","🥃":"glass","🪑":"chair","🏪":"shop","🏨":"hotel","🏚":"house","🚉":"station","🚌":"bus","🛤":"rails","🪞":"mirror","🏔":"mount","📰":"news","🧥":"coat","🧟":"zombie","⚪":"dot:#9aa7a3","🔵":"dot:#4aa8ff","🟣":"dot:#c46bff","⬛":"dot:#111"};
+const EMO={"🪙":"coin","💰":"pouch","🎲":"dice","🧠":"brain","🌀":"spiral","🕯":"candle","🌙":"moon","🌑":"darkmoon","🩸":"drop","👁":"eye","🃏":"card","🎰":"pack","📦":"box","🎁":"gift","🍀":"clover","⭐":"star","🌟":"gstar","💀":"skull","🎓":"cap","🐙":"octo","🗺":"map","📜":"scroll","📖":"book","📚":"books","📕":"tome","⚔":"swords","🗡":"dagger","🔪":"knife","🔫":"gun","🏹":"bow","🎯":"target","❤":"heart","🩹":"bandage","💉":"syringe","💊":"pill","🧪":"flask","🩺":"stetho","🩻":"xray","⚕":"caduceus","🔎":"lens","🔍":"lens","🗝":"key","🔒":"lock","🔓":"unlock","✅":"check","❓":"quest","⚠":"warn","✉":"mail","📬":"mail","⚙":"gear","🎵":"note","🔇":"mute","🔔":"bell","🏳":"flag","🛡":"shield","🪦":"tomb","🗑":"bin","🔥":"fire","🫖":"cup","🛏":"bed","🎣":"hook","🧂":"salt","🔦":"lamp","🏆":"trophy","👑":"crown","⬆":"up","⬇":"down","▶":"tri","🌐":"globe","🌳":"tree","🧍":"person","🚶":"walk","🏃":"run","🙏":"pray","🙇":"bow2","🙈":"hide","🎒":"pack2","🧭":"compass","⛏":"pick","📿":"beads","🔮":"orb","🏛":"temple","🧗":"rope","👂":"ear","💤":"zzz","🗣":"speak","💎":"gem","⏳":"hglass","🥃":"glass","🪑":"chair","🏪":"shop","🏨":"hotel","🏚":"house","🚉":"station","🚌":"bus","🛤":"rails","🪞":"mirror","🏔":"mount","📰":"news","🧥":"coat","🧟":"zombie","👄":"mouth","⚪":"dot:#9aa7a3","🔵":"dot:#4aa8ff","🟣":"dot:#c46bff","⬛":"dot:#111"};
 const icoSvg=(k,cls="ei")=>{let col="";if(k.startsWith("dot:")){col=k.slice(4);k="dot"}return `<svg viewBox="0 0 24 24" class="${cls}" style="${col?"--dc:"+col:""}" aria-hidden="true"><g fill="none" stroke="${IK}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICO[k]||ICO.sigil}</g></svg>`};
 // 絵文字1こ分（ZWJつなぎ・異体字セレクタこみ）
 const EMO_RE=/(?:[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\u23E9-\u23FA\u231A\u231B\u25B6\u25C0\u2B50](?:\uFE0F)?(?:\u200D(?:[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF])(?:\uFE0F)?)*)/gu;
@@ -1290,6 +1365,7 @@ function deEmoji(root){
   const go=()=>{run();mo.observe(document.body,{childList:true,subtree:true,characterData:true})};
   if(document.body)go();else document.addEventListener("DOMContentLoaded",go);
 })();
+
 // ===== ストーリーの挿絵（手描きSVG・木版画ふう） =====
 const SK_="#0b0a08",SB_="#efe3c4",SG_="#ffd76a";
 const sky=(moon=1,x=128,y=18)=>`${moon?`<circle cx="${x}" cy="${y}" r="10" fill="${SB_}" opacity=".9"/><circle cx="${x}" cy="${y}" r="16" fill="${SB_}" opacity=".12"/>`:""}${[[14,10],[40,6],[70,14],[96,8],[150,30],[20,30]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r=".7" fill="${SB_}"/>`).join("")}`;
@@ -1367,11 +1443,13 @@ const STORIES={
         {t:"🧠 精神分析ロール：老人を落ちつかせて、たしかな話を聞く",roll:{cls:"det",sk:"psy",n:"精神分析"},d:"成功：正気度-1だけで同じ情報・さらに幸運+1",fx:(st,ok)=>{if(ok){st.san-=1;st.bossH-=1;st.luck++;return "あなたは老人を落ちつかせ、まともな話を引きだした。陸の上では、やつらは動きがにぶいこと。そして、海に帰るときがいちばん危ないことも。\n最後に老人は叫んだ。「見られた！　逃げろ！」（ボス戦で敵ユニットの体力-1・幸運+1）"}st.san-=3;return "老人はわめきつづけ、話はめちゃくちゃになった。それでも、聞いてしまった言葉が頭からはなれない。（正気度-3）"}},
         {t:"🧪 薬学ロール：酔いすぎないよう、気つけ薬をのませる",roll:{cls:"doc",sk:"pharm",n:"薬学"},d:"成功：正気度-1だけで、同じ情報",fx:(st,ok)=>{if(ok){st.san-=1;st.bossH-=1;return "老人は、はっきりとした口調で話した。やつらの弱点まで。（ボス戦で敵ユニットの体力-1）\n最後に老人は「見られた！」と叫び、逃げていった。"}st.san-=3;return "薬は効かなかった。老人の話は、悪夢のように頭にのこった。（正気度-3）"}},
         {t:"📜 オカルトロール：「ダゴン秘密教団の誓い」の意味を考える",roll:{cls:"occ",sk:"occult",n:"オカルト"},d:"成功：「束縛の呪文」を手札に",fx:(st,ok)=>{st.san-=2;if(ok){st.hand.push("binding");return "第一の誓い、第二の誓い、第三の誓い……。老人がつぶやく言葉は、古い召喚の文句と同じ形をしていた。あなたは、それを逆に使う方法を思いついた。（束縛の呪文を手札に・正気度-2）"}return "言葉の意味はわからなかった。ただ、寒気だけがのこった。（正気度-2）"}},
+        {t:"👄 冒涜のささやきロール：教団の誓いの言葉で、老人の口をひらかせる",roll:{cls:"pri",sk:"blas",n:"冒涜のささやき"},d:"成功：ボス戦の敵ユニット体力-1・「召喚の儀式」を手札に",fx:(st,ok)=>{st.san-=2;if(ok){st.bossH-=1;st.hand.push("rites");return "あなたが第一の誓いの言葉をささやくと、老人はおびえきった目で、知っていることをすべて吐きだした。いけにえの儀式の順番まで。（ボス戦で敵ユニットの体力-1・召喚の儀式を手札に・正気度-2）"}return "老人は耳をふさいで逃げていった。誓いの言葉だけが、あなたの口にのこった。（正気度-2）"}},
         {t:"🚶 話の途中で立ち去る",d:"なにもおきない",fx:st=>"あなたは老人をのこして、その場をはなれた。背中に、だれかの視線を感じた。"}].map(c=>(c.go="s6",c))},
    s6:{img:"🏨",t:"夕方、バスに乗ろうとすると、ジョー・サージェントは「エンジンが故障した」と言った。今夜の便は出ない。\n\nあなたはしかたなく、町でただ一軒の宿「ギルマン・ハウス」に泊まった。\n部屋の扉には、内側のかんぬきがなかった。だれかが、はずしたあとがある。\n\n夜ふけ。廊下から、足音と、しわがれた低い話し声。\nガチャ……ガチャ……。だれかが、あなたの部屋の鍵をためしている。",
     ch:[{t:"🪑 たんすで扉をふさぎ、となりの部屋への扉を確かめる",d:"「バリケード」（0/5・盾）を場に置いて戦える",fx:st=>{st.tok.push("barricade");return "重いたんすを押しつけた。扉の向こうで、だれかがうなった。"}},
         {t:"🔫 拳銃ロール：扉にむけて銃をかまえる",roll:{cls:"det",sk:"gun",n:"拳銃"},d:"成功：最初のターンMP+2・相手の耐久力-2",fx:(st,ok)=>{if(ok){st.mp1+=2;st.op1-=2;return "扉がやぶられた瞬間、あなたは引き金をひいた。先頭の影がたおれる。（最初のターンMP+2・敵の耐久力-2）"}st.mp1+=1;return "手がふるえて、うまくねらえない。（最初のターンMP+1）"}},
         {t:"🕯️ 儀式ロール：扉に、まもりの印を描く",roll:{cls:"occ",sk:"rite",n:"儀式"},d:"成功：敵の耐久力-4",fx:(st,ok)=>{st.san-=2;if(ok){st.op1-=4;return "印が青白く光った。扉のむこうで、悲鳴があがる。（敵の耐久力-4・正気度-2）"}return "印は光らなかった。（正気度-2）"}},
+        {t:"🔪 生贄ロール：自分の血で、扉に古い契約のしるしを描く",roll:{cls:"pri",sk:"sacr",n:"生贄"},d:"成功：敵の耐久力-3・最初のターンMP+1",fx:(st,ok)=>{st.hp-=2;if(ok){st.op1-=3;st.mp1+=1;return "しるしを見た追っ手たちは、たじろいだ。「……同じ神をあがめる者か？」その迷いが命とりになった。（敵の耐久力-3・最初のターンMP+1・耐久力-2）"}return "血のしるしは、ただの汚れにしか見えなかった。（耐久力-2）"}},
         {t:"🔦 明かりを消して、むかえうつ",d:"最初のターンMP+1",fx:st=>{st.mp1+=1;return "あなたは息をひそめた。"}}].map(c=>(c.go="b1",c))},
    b1:{battle:{n:"ギルマン・ハウスの襲撃",f:"🧑‍🤝‍🧑",hp:13,deck:["cultist","cultist","cultist","cultist","deep","deep","deep","ghoul","ghoul","priest","whisper","curse","deep","cultist","ghoul","hybrid"],key:"op1"},win:"s7",t:"扉がやぶられ、宿の住人たちがなだれこんできた！"},
    s7:{img:"🏚️",t:"あなたは、となりの部屋につながる扉をつぎつぎにぬけ、窓から下の建物の屋根へとびおりた。\n\n通りには、ゆれる明かり。ぴちゃぴちゃという足音。町じゅうが、あなたを追っている。\n町を出る道は、追っ手でふさがれていた。",
@@ -1409,7 +1487,7 @@ function stBattle(){const N=STORIES[ST.sid].nodes[ST.node],B=N.battle,cl=ST.cl,K
   const dk=SAVE.decks[cl]&&SAVE.decks[cl].length===30?SAVE.decks[cl]:K.deck;
   const me=side(K.n,K.i,dk,{...P,hp:Math.max(5,P.hp+ST.hp),smax:P.smax,luck:P.luck+ST.luck,bonusU:B.boss&&ST.bossA?{a:ST.bossA,h:0}:undefined});me.san=Math.max(1,Math.min(P.smax,P.smax+ST.san));
   const hp=Math.max(6,B.hp+(B.key==="op1"?ST.op1:B.key==="op2"?ST.op2:0));
-  const op=side(B.n,B.f,B.deck,{hp,bonusU:{a:bu.a,h:bu.h+(B.boss?ST.bossH:0)}});
+  const op=side(B.n,B.f,B.deck,{hp,smax:foeSan(hp),foe:1,bonusU:{a:bu.a,h:bu.h+(B.boss?ST.bossH:0)}});
   S={me,op,turn:null,sel:null,mode:null,log:[],over:null,dice:[],pick:null,story:1,diff:D};
   if(B.boss){const i=op.deck.lastIndexOf("dagon");op.deck.splice(i,1);op.deck.splice(Math.max(0,op.deck.length-5),0,"dagon")}
   ST.hand.forEach(id=>me.hand.push(id));draw(me,3+(P.hand||0));draw(op,4);
@@ -1650,15 +1728,18 @@ function pickCard(i){const sk=SKILLS.me[S.sel.sk],id=S.pick[i];
 // ── AI
 async function ai(){
   busy=true;const G=S;const p=S.op,e=S.me;await wait(900);if(S!==G)return;
+  // 神を呼ぶ準備：印が足りなければ、先に召喚儀式
+  {const g=p.hand.map(x=>C[x]).filter(c=>c.req).sort((a,b)=>b.c-a.c)[0];if(g&&(p.mark||0)<g.req&&!p.skill&&p.mp>=SKILLS.op[0].c){useSkill(p,SKILLS.op[0]);render();await wait(600);if(S!==G)return}}
   // 出せるだけ出す（高い順）
   for(let guard=0;guard<10&&!S.over;guard++){
     const opts=p.hand.map((id,i)=>[i,C[id]]).filter(([i,c])=>playable(p,p.hand[i])).sort((a,b)=>b[1].c-a[1].c);
     if(!opts.length)break;const [i,c]=opts[0];let t=null;
     if(c.tg==="enemy")t=[...e.board].sort((a,b)=>(b.h<=3)-(a.h<=3)||b.a-a.a)[0];
+    if(c.tg==="ally")t=weakest(p);
     play(p,i,t);render();await wait(800);if(S!==G)return;
   }
   // 技能
-  if(!S.over&&!p.skill){if(p.mp>=2&&p.board.length<5){useSkill(p,SKILLS.op[0]);render();await wait(600);if(S!==G)return}else if(p.mp>=1){useSkill(p,SKILLS.op[1]);render();await wait(600);if(S!==G)return}}
+  if(!S.over&&!p.skill){if(p.mp>=2&&(p.board.length<5||p.hand.some(x=>C[x].req))){useSkill(p,SKILLS.op[0]);render();await wait(600);if(S!==G)return}else if(p.mp>=1){useSkill(p,SKILLS.op[1]);render();await wait(600);if(S!==G)return}}
   // 攻撃
   for(const u of [...p.board].sort((a,b)=>b.a-a.a)){
     if(S.over||!p.board.includes(u)||!canAtk(u))continue;const L=legal(p,u);let t=null;
@@ -1680,10 +1761,10 @@ function face(id,o={}){
   const kws=(u?u.kw:(c.kw||[])).map(k=>`<span class="kw">${KW[k]}</span>`).join("");
   const rr=typeof RARITY!=="undefined"&&RARITY[id];
   return `<div class="cf t-${c.k}${c.boss?" boss":""}${c.tr==="神話"?" myth":""}${FOEIDS.has(id)?" foe":""}${rr?" r"+rr:""}${o.zoom?" zoom":""}">${rr&&rr!=="C"?`<i class="gem" style="--g:${RAR[rr].col}"></i>`:""}
-    <div class="cf-cost"><b>${c.c}</b>${c.san?`<i>正${c.san}</i>`:""}</div>
+    <div class="cf-cost"><b>${c.c}</b>${c.san?`<i>正${c.san}</i>`:""}${c.req?`<i class="rq">印${c.req}</i>`:""}</div>
     <div class="cf-art">${ART[id]?artSvg(id):`<span>${c.i}</span><i class="tn"></i>`}${o.mini&&!o.zoom?`<div class="cf-mini">${(u?u.kw:(c.kw||[])).length?`<b>${(u?u.kw:(c.kw||[])).map(k=>KW[k]).join("・")}</b> `:""}${(c.t||"").replace(new RegExp("^("+Object.values(KW).join("|")+")[。・.]?\\s*"),"").replace(new RegExp("^("+Object.values(KW).join("|")+")[。・.]?\\s*"),"")||"効果なし"}</div>`:kws?`<div class="kws">${kws}</div>`:""}</div>
     <div class="cf-name">${c.n}</div>
-    ${o.zoom?`<div class="cf-tr">${c.k==="u"?"ユニット":"スペル"}${c.tr?"・"+c.tr:""}</div><div class="cf-text">${c.t||"（効果なし）"}${c.san?`<br><span class="sancost">使うとき正気度を${c.san}払う</span>`:""}</div>`:""}
+    ${o.zoom?`<div class="cf-tr">${c.k==="u"?"ユニット":"スペル"}${c.tr?"・"+c.tr:""}</div><div class="cf-text">${c.t||"（効果なし）"}${c.san?`<br><span class="sancost">使うとき正気度を${c.san}払う</span>`:""}${c.req?`<br><span class="sancost rqt">召喚の印が${c.req}つ必要（生贄・召喚の儀式などで集める。使うとなくなる）</span>`:""}</div>`:""}
     ${c.k==="u"?(u?`<div class="cf-stats"><span class="atk ${buff?"buff":""}">${a}</span><span class="hpv ${h<u.mh?"dmg":""}">${h}</span></div>`:`<div class="cf-stats dice"><span class="atk">${c.ad.replace("1D","D")}</span><span class="hpv">${c.hd.replace("1D","D")}</span></div>`):`<div class="cf-stats sp"><span>スペル</span></div>`}
   </div>`;
 }
@@ -1702,9 +1783,9 @@ function leader(p,mine){
     <div class="av ${tgt?"tgt":""}" id="${mine?"meAv":"opAv"}" onclick="${mine?"":"tapOpLeader()"}">${FACE_ART[p.face]?artSvg(FACE_ART[p.face],"avs"):p.face}<span class="hp">${p.hp}</span></div>
     <div class="linfo">
       <div class="lname">${p.name}${lvl(p)?` <span class="awk lv${lvl(p)}">${LV[lvl(p)].i}${LV[lvl(p)].n}</span>`:""}</div>
-      <div class="sanrow"><span class="sl">正気度</span><span class="sbar"><i style="width:${p.san/p.smax*100}%"></i><b style="left:${20/p.smax*100}%"></b><b class="b2" style="left:${10/p.smax*100}%"></b></span><span class="sv">${p.san}</span></div>
+      <div class="sanrow"><span class="sl">正気度</span><span class="sbar"><i style="width:${p.san/p.smax*100}%"></i><b style="left:${MAD(p)[0]/p.smax*100}%"></b><b class="b2" style="left:${MAD(p)[1]/p.smax*100}%"></b></span><span class="sv">${p.san}</span></div>
       ${lvl(p)?`<div class="madbon">${LV[1].t.split("／")[0]}${lvl(p)===2?"・毎ターン カード+1・MP+1・正気-1":""}</div>`:""}
-      <div class="mprow"><span class="sl">MP</span><span class="orbs">${mpOrbs(p)}</span><span class="sv">${p.mp}/${p.maxmp}</span></div>${mine?`<div class="lk">🍀 幸運 ${p.luck}</div>`:""}
+      <div class="mprow"><span class="sl">MP</span><span class="orbs">${mpOrbs(p)}</span><span class="sv">${p.mp}/${p.maxmp}</span></div>${mine?`<div class="lk">🍀 幸運 ${p.luck}${p.mark?`　<span class="mk">⛧ 召喚の印 ${p.mark}</span>`:""}</div>`:p.mark?`<div class="lk"><span class="mk">⛧ 召喚の印 ${p.mark}</span></div>`:""}
     </div>
     ${mine?`<div class="dk">山札<b>${p.deck.length}</b><span class="gv" onclick="showGrave()">捨て札<b>${p.grave.length}</b></span></div>`:`<div class="dk">手札<b>${p.hand.length}</b>山札<b>${p.deck.length}</b></div>`}
   </div>`;
@@ -1731,7 +1812,7 @@ function zoom(){
   let id,o={zoom:1},info="",acts="";
   if(S.sel.h!=null){id=S.me.hand[S.sel.h];const c=C[id],ok=myTurn()&&playable(S.me,id);
     info=`MP<b>${c.c}</b>${c.san?`＋正気度<b>${c.san}</b>`:""}　（いまMP${S.me.mp}・正気度${S.me.san}）`;
-    if(!ok)info+=`<br><span class="ng">${S.me.mp<c.c?"MPが足りない":c.san&&S.me.san<=c.san?"正気度が足りない":c.k==="u"?"場がいっぱい":"ねらえる相手がいない"}</span>`;
+    if(!ok)info+=`<br><span class="ng">${S.me.mp<c.c?"MPが足りない":c.san&&S.me.san<=c.san?"正気度が足りない":c.req&&(S.me.mark||0)<c.req?`召喚の印が足りない（あと${c.req-(S.me.mark||0)}つ）`:c.k==="u"?"場がいっぱい":"ねらえる相手がいない"}</span>`;
     acts=`<button class="btn gold" onclick="doPlay()" ${ok?"":"disabled"}>${c.k==="u"?"場に出す":"使う"}</button>`}
   else if(S.sel.u!=null){const u=S.me.board.find(x=>x.u===S.sel.u);if(!u)return "";id=u.id;o.u=u;const ok=myTurn()&&canAtk(u);
     info=ok?"攻撃できるよ！":u.sick?"出したばかり。次のターンから攻撃できる":"このターンはもう攻撃した";
@@ -1776,7 +1857,7 @@ const DRG={on:false};
     if(S.mode&&S.mode!=="zoom")return;
     const fu=e.target.closest(".fu[data-u]"),hc=e.target.closest(".hc[data-h]");
     if(fu){const u=S.me.board.find(x=>x.u==fu.dataset.u);if(!u)return;if(!canAtk(u)){st={t:"no",why:u.fear?"おびえていて、このターンは攻撃できないよ":u.done?"このユニットは、もう攻撃したよ":"出したターンは攻撃できないよ（次のターンから）",x:e.clientX,y:e.clientY};return}st={t:"atk",u:u.u,x:e.clientX,y:e.clientY,o:ctr(fu),moved:false};}
-    else if(hc){const i=+hc.dataset.h,id=S.me.hand[i];if(id==null)return;if(!playable(S.me,id)){const c=C[id];st={t:"no",why:!canPay(S.me,c)?"MPか正気度が足りないよ":c.k==="u"?"場がいっぱいだよ":"ねらえる相手がいないよ",x:e.clientX,y:e.clientY};return}st={t:"play",h:i,id,x:e.clientX,y:e.clientY,o:ctr(hc),moved:false,el:hc};}
+    else if(hc){const i=+hc.dataset.h,id=S.me.hand[i];if(id==null)return;if(!playable(S.me,id)){const c=C[id];st={t:"no",why:!canPay(S.me,c)?"MPか正気度が足りないよ":c.req&&(S.me.mark||0)<c.req?"召喚の印が足りないよ（生贄や召喚の儀式で集めてね）":c.k==="u"?"場がいっぱいだよ":"ねらえる相手がいないよ",x:e.clientX,y:e.clientY};return}st={t:"play",h:i,id,x:e.clientX,y:e.clientY,o:ctr(hc),moved:false,el:hc};}
   },true);
   document.addEventListener("pointermove",e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
     if(st.t==="no"){if(dx*dx+dy*dy>=100){toast(st.why);st=null}return}
