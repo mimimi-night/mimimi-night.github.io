@@ -1776,10 +1776,11 @@ const DRG={on:false};
     if(typeof S==="undefined"||!S||SCREEN!=="game"||S.over||!myTurn()||e.button>0)return;
     if(S.mode&&S.mode!=="zoom")return;
     const fu=e.target.closest(".fu[data-u]"),hc=e.target.closest(".hc[data-h]");
-    if(fu){const u=S.me.board.find(x=>x.u==fu.dataset.u);if(!u||!canAtk(u))return;st={t:"atk",u:u.u,x:e.clientX,y:e.clientY,o:ctr(fu),moved:false};}
-    else if(hc){const i=+hc.dataset.h,id=S.me.hand[i];if(id==null||!playable(S.me,id))return;st={t:"play",h:i,id,x:e.clientX,y:e.clientY,o:ctr(hc),moved:false,el:hc};}
+    if(fu){const u=S.me.board.find(x=>x.u==fu.dataset.u);if(!u)return;if(!canAtk(u)){st={t:"no",why:u.fear?"It’s frightened and can’t attack this turn":u.done?"This unit has already attacked":"Units can’t attack on the turn they’re played (next turn)",x:e.clientX,y:e.clientY};return}st={t:"atk",u:u.u,x:e.clientX,y:e.clientY,o:ctr(fu),moved:false};}
+    else if(hc){const i=+hc.dataset.h,id=S.me.hand[i];if(id==null)return;if(!playable(S.me,id)){const c=C[id];st={t:"no",why:!canPay(S.me,c)?"Not enough MP or SAN":c.k==="u"?"Your field is full":"No valid target",x:e.clientX,y:e.clientY};return}st={t:"play",h:i,id,x:e.clientX,y:e.clientY,o:ctr(hc),moved:false,el:hc};}
   },true);
   document.addEventListener("pointermove",e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(st.t==="no"){if(dx*dx+dy*dy>=100){toast(st.why);st=null}return}
     if(!st.moved){if(dx*dx+dy*dy<100)return;st.moved=true;DRG.on=true;document.body.classList.add("aiming");
       if(st.t==="atk"){S.sel={u:st.u};S.mode="atk";render()}
       else{const c=C[st.id];if(c.tg){S.sel={h:st.h};S.mode=c.tg;render()}else{ghost=document.createElement("div");ghost.className="dghost";ghost.innerHTML=face(st.id,{mini:1});document.body.appendChild(ghost);const hcEl=document.querySelector(`.hc[data-h="${st.h}"]`);if(hcEl)hcEl.classList.add("dragsrc")}}
@@ -1788,7 +1789,7 @@ const DRG={on:false};
     if(ghost){ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";const t=targetAt(e.clientX,e.clientY);ghost.classList.toggle("drop",t&&t.k!=="H")}
     else{draw(st.o[0],st.o[1],e.clientX,e.clientY);const t=targetAt(e.clientX,e.clientY);document.querySelectorAll(".aimhov").forEach(x=>x.classList.remove("aimhov"));if(t&&t.el)t.el.classList.add("aimhov")}
   },{passive:false});
-  const end=e=>{if(!st)return;const s0=st;st=null;if(!s0.moved)return;swallow=true;setTimeout(()=>swallow=false,60);
+  const end=e=>{if(!st)return;const s0=st;st=null;if(s0.t==="no"||!s0.moved)return;swallow=true;setTimeout(()=>swallow=false,60);
     const t=targetAt(e.clientX,e.clientY);hide();document.body.classList.remove("aiming");DRG.on=false;document.querySelectorAll(".dragsrc").forEach(x=>x.classList.remove("dragsrc"));
     if(!t||S.over){cancel();return}
     if(s0.t==="atk"){if(t.k==="F")tapFoe(t.u);else if(t.k==="L")tapOpLeader();else cancel();return}
