@@ -412,6 +412,7 @@ body{background:#030405;font-family:"Hiragino Mincho ProN","Yu Mincho","Hiragino
 .payt{font-family:"Abyss",serif;color:#e2c4ff;margin-bottom:6px}.payr{display:flex;justify-content:space-between;align-items:center;gap:8px}.payr b{color:#ffd76a;font-size:20px;font-family:"Abyss",serif}.payr small{display:block;font-size:11px;color:var(--sub)}
 .tokubody{font-size:13px;line-height:1.7}.tokubody p{margin:6px 0}.tokubody b{color:var(--brass)}
 .pki .sigsvg{width:90px;height:90px}
+.title h1{font-size:clamp(26px,7.5vw,42px)!important;letter-spacing:.06em!important;line-height:1.15}
 </style>
 </head>
 <body>
@@ -698,7 +699,7 @@ function flipAll(){PK.cards.forEach((c,i)=>{if(!c.open)setTimeout(()=>flip(i),i*
 
 // ── 画面
 function topbar(){return `<div class="tb"><span class="coin">🪙 ${SAVE.coins}</span><span class="tbw">Victory ${SAVE.wins} · Packs ${SAVE.packs}</span></div>`}
-function titleHTML(){return `${topbar()}<div class="title"><div class="sig">${SIG}</div><h1>The Call of the Abyss</h1><div class="en">THE CALL OF THE ABYSS</div>
+function titleHTML(){return `${topbar()}<div class="title"><div class="sig">${SIG}</div><h1>The Call of the Abyss</h1><div class="en">A LOVECRAFTIAN CARD GAME</div>
     <p class="lore">The harbor town of Innsmouth. Searching for a missing client,<br>you found a cult that worships the Deep Ones.<br>Defeat the cult before you lose your mind.</p>
     <button class="btn gold big runbtn" onclick="SCREEN='runpick';render()"><span class="rbi">${artSvg("dagon","btsv")}</span>Descent into the Abyss<small>Roguelike mode${SAVE.run?" · in progress":""}</small></button>
     <button class="btn big runbtn story" onclick="SCREEN='storypick';render()"><span class="rbi">${artSvg("hybrid","btsv")}</span>Story<small>The Shadow over Innsmouth${SAVE.sto?" · in progress":""}</small></button>
