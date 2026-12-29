@@ -534,6 +534,12 @@ const C={
  nyar:{n:"The Crawling Chaos",k:"u",c:5,san:3,a:4,h:5,i:"👤",tr:"Mythos",req:2,kw:["terror"],sc:"1/1D4",t:"Summon: 2 marks. Terror. On play: enemy discards a card at random and makes a SAN check 1/1D4",on:p=>{const F=foe(p);if(F.hand.length){const id=F.hand.splice(Math.random()*F.hand.length|0,1)[0];F.grave.push(id);log(`The Crawling Chaos took “${C[id].n}”`)}}},
  king:{n:"The King in Yellow",k:"u",c:6,san:3,a:5,h:5,i:"🎭",tr:"Mythos",req:2,kw:["terror"],sc:"1D3/1D8",t:"Summon: 2 marks. Terror. At the start of your turn, enemy SAN -1. On play: enemy makes a SAN check 1D3/1D8",tick:p=>loseSan(foe(p),1,"the play of the King in Yellow")},
  azath:{n:"The Dream of Azathoth",k:"s",c:8,san:6,i:"🌌",tr:"Tome",req:3,t:"Summon: 3 marks. Enemy loses 2D6 SAN and all enemy units take 1D3 damage",fx:p=>{const F=foe(p);const d=DR("1D3",p);[...F.board].forEach(u=>dmgU(F,u,d));loseSan(F,DR("2D6",p),"The Dream of Azathoth")}},
+ // ── 旧支配者・外なる神（召喚の印が必要）
+ cthulhu:{n:"Great Cthulhu",k:"u",c:9,san:6,a:9,h:10,i:"🦑",tr:"Mythos",req:3,kw:["terror"],sc:"1D6/1D20",t:"Summon: 3 marks. Terror. On play: 2 damage to all enemy units. Enemy makes a SAN check 1D6/1D20",on:p=>{[...foe(p).board].forEach(u=>dmgU(foe(p),u,2))}},
+ shub:{n:"Shub-Niggurath",k:"u",c:7,san:4,a:4,h:8,i:"🐐",tr:"Mythos",req:2,sc:"1/1D6",t:"Summon: 2 marks. On play and at the start of your turn, summon a “Dark Young” (3/4). Enemy makes a SAN check 1/1D6",on:p=>summonTok(p,"goat"),tick:p=>summonTok(p,"goat")},
+ goat:{n:"Dark Young",k:"u",c:4,a:3,h:4,ad:"3",hd:"4",i:"🐑",tr:"Mythos",tok:1,t:"Offspring of Shub-Niggurath"},
+ yogs:{n:"Yog-Sothoth",k:"u",c:8,san:5,a:6,h:9,i:"⭕",tr:"Mythos",req:3,kw:["shield"],sc:"1D3/1D10",t:"Summon: 3 marks. Guard. On play: draw 3 cards and gain 2 MP. Enemy makes a SAN check 1D3/1D10",on:p=>{draw(p,3);p.mp+=2}},
+ hastur:{n:"Hastur",k:"u",c:7,san:4,a:6,h:6,i:"🌬",tr:"Mythos",req:2,kw:["terror","surp"],sc:"1/1D8",t:"Summon: 2 marks. Terror, Ambush. On play: frighten all enemy units (they can’t attack for 1 turn). Enemy makes a SAN check 1/1D8",on:p=>foe(p).board.forEach(u=>u.fear=1)},
  // ── 深きものの教団（あいて）
  cultist:{n:"Fanatic",k:"u",c:1,a:1,h:1,i:"🧎",tr:"Cult",t:"On death: enemy SAN -1",die:p=>loseSan(foe(p),1,"Fanatic’s Curse")},
  deep:{n:"Deep One",k:"u",c:2,a:2,h:2,i:"🐸",tr:"Deep One",t:"On play: +1/+0 for each other Deep One",on:(p,u)=>{u.a+=p.board.filter(x=>x!==u&&C[x.id].tr==="Deep One").length}},
@@ -718,7 +724,7 @@ const RARITY={dog:"C",reporter:"C",boxer:"C",cop:"C",hunter:"R",doctor:"R",frien
  nurse:"C",orderly:"C",surgeon:"R",chief:"E",scalpel:"C",bandage:"C",sedative:"R",ward:"R",
  acolyte:"C",cat:"C",dreamer:"R",byakhee:"R",shambler:"E",eibon:"R",binding:"R",trap:"E",
  librarian:"R",colour:"C",lamp:"R",carter:"E",west:"E",elder:"M",yog:"M",
- blk:"C",knifeoff:"C",rites:"C",choir:"R",altar:"R",mirror2:"R",nyar:"M",king:"M",azath:"M"};
+ blk:"C",knifeoff:"C",rites:"C",choir:"R",altar:"R",mirror2:"R",nyar:"M",king:"M",azath:"M",cthulhu:"M",shub:"M",yogs:"M",hastur:"M"};
 const CARDCL={friends:"det",assist:"arc",porter:"arc",guide:"arc",prof:"arc",mummy:"arc",idol:"arc",dagger:"arc",tablet:"arc",scarab:"arc",statue:"arc",lamp:"arc",
  nurse:"doc",orderly:"doc",surgeon:"doc",chief:"doc",scalpel:"doc",bandage:"doc",sedative:"doc",ward:"doc",
  acolyte:"occ",cat:"occ",dreamer:"occ",byakhee:"occ",shambler:"occ",eibon:"occ",binding:"occ",trap:"occ"};
@@ -936,7 +942,7 @@ const RELICS={
 const OP_EASY=["cultist","cultist","cultist","cultist","deep","deep","deep","deep","ghoul","ghoul","ghoul","priest","priest","whisper","whisper","curse","curse","warrior","warrior","migo"];
 const ROOMS={battle:{n:"Battle",i:"⚔️",t:"Cult Followers"},elite:{n:"Elite",i:"💀",t:"Tough foe. Drops a relic"},event:{n:"Event",i:"❓",t:"Something happens…"},rest:{n:"Hideout",i:"🕯️",t:"Rest and recover"},shop:{n:"Curio Shop",i:"🏺",t:"Buy cards and relics"},boss:{n:"Boss",i:"🐋",t:"Father Dagon"}};
 const FLOORS=10; // 10階ごとにボス（無限）
-const BOSSES=[{n:"Father Dagon",f:"🐋",extra:["dagon","dagon","shog"]},{n:"Mother Hydra",f:"🐋",extra:["dagon","hybrid","hybrid","warrior"]},{n:"Antarctic Shoggoth",f:"🫧",extra:["shog","shog","shog","migo"]},{n:"Mi-Go Queen",f:"🦂",extra:["migo","migo","migo","vamp","vamp"]},{n:"The Colour Out of Space",f:"🌈",extra:["vamp","vamp","vamp","shog","dagon"]},{n:"The King in Yellow",f:"🎭",extra:["king","king","nyar","rites","rites","choir","choir"]}];
+const BOSSES=[{n:"Father Dagon",f:"🐋",extra:["dagon","dagon","shog"]},{n:"Mother Hydra",f:"🐋",extra:["dagon","hybrid","hybrid","warrior"]},{n:"Antarctic Shoggoth",f:"🫧",extra:["shog","shog","shog","migo"]},{n:"Mi-Go Queen",f:"🦂",extra:["migo","migo","migo","vamp","vamp"]},{n:"The Colour Out of Space",f:"🌈",extra:["vamp","vamp","vamp","shog","dagon"]},{n:"The King in Yellow",f:"🎭",extra:["king","king","nyar","rites","rites","choir","choir"]},{n:"Great Cthulhu",f:"🦑",extra:["cthulhu","spawn","rites","rites","rites","dagon","choir"]}];
 const tier=f=>Math.floor((f-1)/10)+1;
 const bossOf=f=>BOSSES[(tier(f)-1)%BOSSES.length];
 let RUN=null;
@@ -1226,8 +1232,27 @@ Object.assign(ART,{
   <circle cx="50" cy="50" r="8" fill="#a86be0"/><circle cx="50" cy="50" r="3.5" fill="${AB}"/>
   ${[0,1,2,3,4,5,6,7,8,9].map(i=>{const a=i*.63,r=20+i*2.6;return `<circle cx="${50+r*Math.cos(a)}" cy="${50+r*Math.sin(a)}" r="${1+i%3*.6}" fill="${AB}" opacity=".8"/>`}).join("")}
   <path d="M8 86 q8 -8 16 0 t16 0 M60 90 q8 -8 16 0 t16 0" stroke="#a86be0" stroke-width="1.2" fill="none" opacity=".6"/>`,
+ cthulhu:`<circle cx="50" cy="40" r="40" fill="#1d4a44" opacity=".35"/><path d="M50 6 Q22 8 20 40 Q20 54 28 62 L6 100 H94 L72 62 Q80 54 80 40 Q78 8 50 6Z" fill="${AK}"/>
+  <path d="M8 34 Q-2 20 10 8 Q14 22 22 30Z M92 34 Q102 20 90 8 Q86 22 78 30Z" fill="${AK}"/><path d="M10 12 Q14 24 22 30 M90 12 Q86 24 78 30" stroke="${AB}" stroke-width=".8" fill="none" opacity=".5"/>
+  <circle cx="38" cy="32" r="4.5" fill="#ffd76a"/><circle cx="62" cy="32" r="4.5" fill="#ffd76a"/><path d="M36 32 h4 M60 32 h4" stroke="${AK}" stroke-width="1.6"/>
+  ${[30,38,46,54,62,70].map((x,i)=>`<path d="M${x} 44 Q${x+(i%2?5:-5)} 62 ${x+(i%2?-3:3)} 80 Q${x} 88 ${x+(i%2?4:-4)} 92" stroke="${i%2?AB:"#3fd0b0"}" stroke-width="${2.6-i%2}" fill="none" stroke-linecap="round" opacity=".85"/>`).join("")}
+  ${A_waves}`,
+ shub:`<circle cx="50" cy="44" r="38" fill="#2a3a18" opacity=".45"/><path d="M50 10 Q18 20 16 56 Q14 80 30 98 H70 Q86 80 84 56 Q82 20 50 10Z" fill="${AK}"/>
+  ${[[30,30],[50,24],[70,30],[40,52],[60,52],[50,72]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="3.2" fill="#d9455f"/><circle cx="${x}" cy="${y}" r="1.5" fill="#000"/>`).join("")}
+  <path d="M30 14 Q20 2 8 6 Q20 8 26 18 M70 14 Q80 2 92 6 Q80 8 74 18" stroke="${AB}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  ${[18,32,68,82].map(x=>`<path d="M${x} 80 Q${x+(x<50?-8:8)} 90 ${x+(x<50?-4:4)} 100" stroke="${AK}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join("")}`,
+ goat:`${A_halo()}${A_ground}<path d="M30 86 L32 60 Q30 44 40 36 Q44 24 50 22 Q56 24 60 36 Q70 44 68 60 L70 86 L62 86 L58 66 L42 66 L38 86Z" fill="${AK}"/>
+  <path d="M40 36 Q30 26 26 14 M60 36 Q70 26 74 14 M44 30 Q40 20 42 10 M56 30 Q60 20 58 10" stroke="${AK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <circle cx="46" cy="40" r="1.8" fill="#d9455f"/><circle cx="54" cy="40" r="1.8" fill="#d9455f"/><path d="M44 52 Q50 56 56 52" stroke="${AB}" stroke-width="1" fill="none" opacity=".6"/>`,
+ yogs:`<circle cx="50" cy="50" r="46" fill="#100c1c"/>${[[50,50,22],[30,34,12],[72,30,10],[26,70,11],[74,70,13],[50,20,8],[50,82,9]].map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${i?"#2a1f44":"#3a2a60"}" stroke="${i%2?"#ffd76a":AB}" stroke-width="1.2" opacity=".95"/><circle cx="${x}" cy="${y}" r="${r*.35}" fill="${i%2?"#ffd76a":"#a86be0"}" opacity=".9"/>`).join("")}
+  <path d="M50 28 L50 8 M30 22 L22 10 M72 20 L80 8 M28 82 L18 94 M74 84 L84 94" stroke="${AB}" stroke-width=".8" opacity=".5"/>`,
+ hastur:`<circle cx="50" cy="40" r="36" fill="#e8c34a" opacity=".12"/><path d="M50 6 L70 30 Q78 60 92 100 H8 Q22 60 30 30Z" fill="#c9a43a"/>
+  <path d="M50 6 L44 100 M50 6 L58 100 M38 40 Q30 70 20 100 M62 40 Q70 70 80 100" stroke="${AK}" stroke-width="1.6" fill="none" opacity=".7"/>
+  <path d="M40 22 Q50 14 60 22 L58 36 Q50 42 42 36Z" fill="${AK}"/><path d="M45 28 h3 M52 28 h3" stroke="#e8c34a" stroke-width="1.4"/>
+  ${[0,1,2,3].map(i=>`<path d="M${10+i*8} ${20+i*12} q14 -6 26 2" stroke="${AB}" stroke-width="1.2" fill="none" opacity="${.7-i*.12}"/><path d="M${90-i*8} ${20+i*12} q-14 -6 -26 2" stroke="${AB}" stroke-width="1.2" fill="none" opacity="${.7-i*.12}"/>`).join("")}
+  <path d="M50 52 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1z" fill="${AK}"/>`,
 });
-FACE_ART["⛪"]="pri";FACE_ART["🎭"]="king";
+FACE_ART["⛪"]="pri";FACE_ART["🎭"]="king";FACE_ART["🦑"]="cthulhu";
 /* ===========================================================
    手描きアイコン（絵文字のかわり）。24x24・真鍮の線＋墨のぬり
 =========================================================== */
