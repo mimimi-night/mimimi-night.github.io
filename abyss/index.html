@@ -808,11 +808,11 @@ function deckHTML(){const cl=DKCL,d=SAVE.decks[cl],cnt={};d.forEach(x=>cnt[x]=(c
      <div class="dcurve">${curve.map((n,i)=>`<div class="dcb"><i style="height:${n/cmax*100}%"></i><b>${n||""}</b><span>${i===6?"7+":i+1}</span></div>`).join("")}<small>コスト</small></div>
    </div>
    <div class="dhd">いまのデッキ <small>タップで1枚ぬく</small><button class="btn sm" onclick="resetDeck()">はじめのデッキにもどす</button></div>
-   <div class="dkl">${inDeck.length?inDeck.map(x=>`<button class="dkc" style="--rc:${RAR[RARITY[x]].col}" onclick="dk('${x}',-1)"><i class="dkcc">${C[x].c}</i><span>${C[x].n}</span><b>×${cnt[x]}</b></button>`).join(""):`<div class="pinfo">まだカードがないよ</div>`}</div>
+   <div class="dkl">${inDeck.length?inDeck.map(x=>`<button class="dkc" style="--rc:${RAR[RARITY[x]||"C"].col}" onclick="dk('${x}',-1)"><i class="dkcc">${C[x].c}</i><span>${C[x].n}</span><b>×${cnt[x]}</b></button>`).join(""):`<div class="pinfo">まだカードがないよ</div>`}</div>
    <div class="dhd">持っているカード <small>タップで1枚入れる・ⓘで説明</small></div>
    <div class="dflt"><div>${[["all","すべて"],["u","ユニット"],["s","スペル"]].map(([k,n])=>`<button class="chip ${DKF===k?"on":""}" onclick="DKF='${k}';render()">${n}</button>`).join("")}</div>
      <div>${[0,1,2,3,4,5,6,7].map(c=>`<button class="chip cc ${DKC===c?"on":""}" onclick="DKC=${c};render()">${c===0?"全コスト":c===7?"7+":c}</button>`).join("")}</div></div>
-   <div class="dg">${list.map(x=>{const n=cnt[x]||0,mx=Math.min(maxCopy(x),SAVE.col[x]),can=n<mx&&d.length<30;return `<div class="dgc ${n?"in":""} ${n>=mx?"max":!can?"no":""}" style="--rc:${RAR[RARITY[x]].col}" onclick="${can?`dk('${x}',1)`:`toast('${n>=mx?"これ以上入れられないよ":"デッキがいっぱいだよ"}')`}">${face(x,{mini:1})}
+   <div class="dg">${list.map(x=>{const n=cnt[x]||0,mx=Math.min(maxCopy(x),SAVE.col[x]),can=n<mx&&d.length<30;return `<div class="dgc ${n?"in":""} ${n>=mx?"max":!can?"no":""}" style="--rc:${RAR[RARITY[x]||"C"].col}" onclick="${can?`dk('${x}',1)`:`toast('${n>=mx?"これ以上入れられないよ":"デッキがいっぱいだよ"}')`}">${face(x,{mini:1})}
      <div class="dgb"><b>${n}</b> / ${mx}${n>=mx?" <em>MAX</em>":""}</div><button class="dgi" onclick="event.stopPropagation();peek('${x}')">ⓘ</button>${n?`<button class="dgm" onclick="event.stopPropagation();dk('${x}',-1)">−</button>`:""}</div>`}).join("")||`<div class="pinfo">この条件のカードはないよ</div>`}</div>
    <div class="pinfo" style="text-align:left">30枚ちょうど・同じカードは3枚まで（🌟神話レアは1枚）。カードは、どの職業でも使えるよ</div></div>
    ${PK&&PK.peek?`<div class="zw" onclick="PK.peek=null;render()"><div class="zb">${face(PK.peek,{zoom:1})}</div></div>`:""}`}
