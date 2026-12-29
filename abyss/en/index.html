@@ -414,6 +414,32 @@ body{background:#030405;font-family:"Hiragino Mincho ProN","Yu Mincho","Hiragino
 .pki .sigsvg{width:90px;height:90px}
 .title h1{font-size:clamp(26px,7.5vw,42px)!important;letter-spacing:.06em!important;line-height:1.15}
 html.emb,html.emb body{height:100%;overflow:hidden}html.emb #app{height:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}html.emb .game{min-height:100%}
+.dsum{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;background:rgba(12,11,9,.88);border:1.5px solid var(--brass,#c9a45c);border-radius:12px;padding:10px 12px;margin:8px 0}
+.dsum.ok{border-color:#3fd0b0;box-shadow:0 0 12px rgba(63,208,176,.25)}
+.dsn{font-family:"Abyss",serif;color:#ff9aa4;line-height:1}.dsn b{font-size:40px}.dsn span{font-size:15px;color:var(--sub);margin-left:3px}.dsum.ok .dsn{color:#7ef0c8}
+.dsbar{height:8px;border-radius:9px;background:#24201a;overflow:hidden}.dsbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a45c,#ffd98a)}.dsum.ok .dsbar i{background:linear-gradient(90deg,#3fd0b0,#7ef0c8)}
+.dsmsg{font-size:13px;margin:5px 0 3px;color:var(--bone,#efe3c8)}.dsmsg b{color:#ffcf6a}
+.dsk{display:flex;gap:12px;font-size:12px;color:var(--sub)}.dsk b{color:var(--bone,#efe3c8);font-size:14px}
+.dcurve{grid-column:1/-1;display:flex;align-items:flex-end;gap:5px;height:64px;padding-top:4px;position:relative}
+.dcurve small{position:absolute;right:0;top:-2px;font-size:10px;color:var(--sub)}
+.dcb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.dcb i{display:block;width:72%;background:linear-gradient(180deg,#7fd0ff,#2a5f86);border-radius:4px 4px 0 0;min-height:2px}
+.dcb b{position:absolute;bottom:18px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000}.dcb span{font-size:11px;color:var(--sub);margin-top:2px;height:14px}
+.dhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 6px;font-family:"Abyss",serif;font-size:16px;color:var(--brass,#c9a45c)}
+.dhd small{font-family:inherit;font-size:11px;color:var(--sub)}.dhd .btn{margin-left:auto}
+.dkl{display:flex;flex-wrap:wrap;gap:5px}
+.dkc{display:flex;align-items:center;gap:5px;font-family:inherit;font-size:12px;color:var(--bone,#efe3c8);background:rgba(12,11,9,.9);border:1px solid var(--line);border-left:3px solid var(--rc);border-radius:8px;padding:4px 8px 4px 4px;cursor:pointer}
+.dkc:hover{border-color:#ff9aa4}.dkc b{color:#ffcf6a}.dkcc{font-style:normal;width:20px;height:20px;border-radius:50%;background:#2a5f86;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:11px}
+.dflt{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}.dflt>div{display:flex;gap:4px;flex-wrap:wrap}
+.chip{font-family:inherit;font-size:12px;border:1px solid var(--line);background:rgba(12,11,9,.85);color:var(--sub);border-radius:999px;padding:4px 10px;cursor:pointer}
+.chip.on{border-color:var(--brass,#c9a45c);color:#1a140b;background:var(--brass,#c9a45c);font-weight:800}.chip.cc{min-width:30px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.dgc{position:relative;height:138px;cursor:pointer;transition:transform .12s}.dgc:hover{transform:translateY(-3px)}
+.dgc .cf{border-color:var(--rc)}.dgc.in .cf{box-shadow:0 0 0 2px #7ef0c8,0 0 10px rgba(126,240,200,.5)}.dgc.no .cf{filter:brightness(.45) saturate(.5)}
+.dgb{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);background:#0b0a08;border:1px solid var(--brass,#c9a45c);border-radius:999px;padding:0 8px;font-size:11px;color:var(--sub);white-space:nowrap;z-index:2}.dgb b{color:#7ef0c8;font-size:13px}.dgc:not(.in) .dgb b{color:var(--sub)}.dgb em{font-style:normal;color:#ffcf6a;font-weight:900;font-size:10px}.dgc.max .cf{box-shadow:0 0 0 2px #ffcf6a,0 0 10px rgba(255,207,106,.45)}
+.dgi,.dgm{font-family:system-ui,sans-serif!important;position:absolute;top:-6px;width:24px;height:24px;border-radius:50%;border:1px solid var(--brass,#c9a45c);background:#0b0a08;color:var(--bone,#efe3c8);font-size:13px;cursor:pointer;z-index:2;padding:0;line-height:22px}
+.dgi{right:-6px}.dgm{left:-6px;color:#ff9aa4;border-color:#ff9aa4;font-weight:900}
+.dtip{display:block;font-size:10px;color:var(--sub);opacity:.8;margin-top:2px}
 </style>
 <script>try{if(window.self!==window.top)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script>
 </head>
@@ -735,14 +761,30 @@ function packHTML(){const all=PK.cards.every(c=>c.open);
    <div class="popen">${PK.cards.map((c,i)=>`<div class="pc ${c.open?"open r"+c.r:""}" style="--rc:${RAR[c.r].col}" onclick="flip(${i})">
      ${c.open?`${face(c.id,{mini:1})}<div class="pct">${RAR[c.r].i}${RAR[c.r].n}${c.isNew?' <b class="new">NEW!</b>':""}${c.dup?`<br>🪙+${c.dup}`:""}</div>`:`<div class="back">${SIG}</div>`}</div>`).join("")}</div>
    <div class="za">${all?`<button class="btn gold" onclick="openPack()" ${SAVE.coins<PACK_COST&&!SAVE.freePacks?"disabled":""}>Another pack (${SAVE.freePacks?"🎁Free":"🪙"+PACK_COST})</button><button class="btn" onclick="SCREEN='shop';render()">Close</button>`:`<button class="btn" onclick="flipAll()">Flip all</button>`}</div></div>`}
+let DKF="all",DKC=0;
 function deckHTML(){const cl=DKCL,d=SAVE.decks[cl],cnt={};d.forEach(x=>cnt[x]=(cnt[x]||0)+1);
-  const list=[...POOL,"rlyeh","spawn","awaken"].filter(x=>SAVE.col[x]&&canUse(cl,x)).sort((a,b)=>C[a].c-C[b].c||(a<b?-1:1));
-  return `${topbar()}<div class="scr"><div class="scrh"><button class="btn sm" onclick="SCREEN='title';render()">← Back</button><b>🃏 Deck Builder</b></div>
+  const all=[...POOL,"rlyeh","spawn","awaken"].filter(x=>SAVE.col[x]&&canUse(cl,x)).sort((a,b)=>C[a].c-C[b].c||(a<b?-1:1));
+  const list=all.filter(x=>(DKF==="all"||C[x].k===DKF)&&(!DKC||(DKC===7?C[x].c>=7:C[x].c===DKC)));
+  const curve=[1,2,3,4,5,6,7].map(c=>d.filter(x=>c===7?C[x].c>=7:C[x].c===c).length),cmax=Math.max(4,...curve);
+  const nu=d.filter(x=>C[x].k==="u").length,ns=d.length-nu,ok=d.length===30;
+  const inDeck=Object.keys(cnt).sort((a,b)=>C[a].c-C[b].c||(a<b?-1:1));
+  return `${topbar()}<div class="scr dkb"><div class="scrh"><button class="btn sm" onclick="SCREEN='title';render()">← Back</button><b>🃏 Deck Builder</b></div>
    <div class="tabs">${Object.entries(CLASSES).map(([k,c])=>`<button class="tab ${k===cl?"on":""}" style="--c:${c.col}" onclick="DKCL='${k}';render()">${c.i}${c.n}</button>`).join("")}</div>
-   <div class="dkst ${d.length===30?"ok":""}">Deck <b>${d.length}</b> / 30 ${d.length===30?"✅":" (make it exactly 30)"}<button class="btn sm" onclick="resetDeck()">Reset to starter</button></div>
-   <div class="pinfo" style="text-align:left">Exactly 30 cards · up to 3 copies (🌟Mythic: 1). Tap a name to see the card. Every occupation can use every card.</div><div class="dl">${list.map(x=>{const c=C[x],n=cnt[x]||0,mx=Math.min(maxCopy(x),SAVE.col[x]);return `<div class="dr" style="--rc:${RAR[RARITY[x]].col}">
-     <span class="dc">${c.c}${c.san?`<i>S${c.san}</i>`:""}</span><span class="di">${c.i}</span><span class="dn" onclick="peek('${x}')">${c.n}<small>${RAR[RARITY[x]].i} ${c.k==="u"?c.a+"/"+c.h:"Spell"} · ${c.t}</small></span>
-     <span class="dq"><button onclick="dk('${x}',-1)" ${n?"":"disabled"}>−</button><b>${n}</b><button onclick="dk('${x}',1)" ${n<mx&&d.length<30?"":"disabled"}>+</button><small>own ${SAVE.col[x]}</small></span></div>`}).join("")}</div></div>
+   <div class="dsum ${ok?"ok":""}">
+     <div class="dsn"><b>${d.length}</b><span>/ 30</span></div>
+     <div class="dsm"><div class="dsbar"><i style="width:${Math.min(100,d.length/30*100)}%"></i></div>
+       <div class="dsmsg">${ok?"✅ This deck is ready":d.length<30?`Add <b>${30-d.length}</b>  more`:`<b>${d.length-30}</b>  too many — remove some`}</div>
+       <div class="dsk"><span>Unit <b>${nu}</b></span><span>Spell <b>${ns}</b></span></div></div>
+     <div class="dcurve">${curve.map((n,i)=>`<div class="dcb"><i style="height:${n/cmax*100}%"></i><b>${n||""}</b><span>${i===6?"7+":i+1}</span></div>`).join("")}<small>Cost</small></div>
+   </div>
+   <div class="dhd">Current deck <small>tap to remove one</small><button class="btn sm" onclick="resetDeck()">Reset to starter</button></div>
+   <div class="dkl">${inDeck.length?inDeck.map(x=>`<button class="dkc" style="--rc:${RAR[RARITY[x]].col}" onclick="dk('${x}',-1)"><i class="dkcc">${C[x].c}</i><span>${C[x].n}</span><b>×${cnt[x]}</b></button>`).join(""):`<div class="pinfo">No cards yet</div>`}</div>
+   <div class="dhd">Your collection <small>tap to add one · ⓘ for details</small></div>
+   <div class="dflt"><div>${[["all","All"],["u","Unit"],["s","Spell"]].map(([k,n])=>`<button class="chip ${DKF===k?"on":""}" onclick="DKF='${k}';render()">${n}</button>`).join("")}</div>
+     <div>${[0,1,2,3,4,5,6,7].map(c=>`<button class="chip cc ${DKC===c?"on":""}" onclick="DKC=${c};render()">${c===0?"Any cost":c===7?"7+":c}</button>`).join("")}</div></div>
+   <div class="dg">${list.map(x=>{const n=cnt[x]||0,mx=Math.min(maxCopy(x),SAVE.col[x]),can=n<mx&&d.length<30;return `<div class="dgc ${n?"in":""} ${n>=mx?"max":!can?"no":""}" style="--rc:${RAR[RARITY[x]].col}" onclick="${can?`dk('${x}',1)`:`toast('${n>=mx?"You can’t add more copies":"The deck is full"}')`}">${face(x,{mini:1})}
+     <div class="dgb"><b>${n}</b> / ${mx}${n>=mx?" <em>MAX</em>":""}</div><button class="dgi" onclick="event.stopPropagation();peek('${x}')">ⓘ</button>${n?`<button class="dgm" onclick="event.stopPropagation();dk('${x}',-1)">−</button>`:""}</div>`}).join("")||`<div class="pinfo">No cards match</div>`}</div>
+   <div class="pinfo" style="text-align:left">Exactly 30 cards · up to 3 copies (🌟Mythic: 1). Every occupation can use every card.</div></div>
    ${PK&&PK.peek?`<div class="zw" onclick="PK.peek=null;render()"><div class="zb">${face(PK.peek,{zoom:1})}</div></div>`:""}`}
 function peek(x){PK=PK||{cards:[]};PK.peek=x;render()}
 function dk(x,dlt){const d=SAVE.decks[DKCL];if(dlt>0){d.push(x)}else{d.splice(d.lastIndexOf(x),1)}save();render()}
@@ -1671,9 +1713,9 @@ function leader(p,mine){
 function skillsHTML(){const me=S.me;return `<div class="skills ${SKILLS.me.length>3?"n4":""}">${SKILLS.me.map((s,k)=>`<button class="sk ${myTurn()&&!skNG(s)?"":"off"}" onclick="doSkill(${k})"><span class="ski">${s.i}</span><span class="skn">${s.n.length>5?s.n.replace("Cthulhu Mythos","Mythos"):s.n}</span><span class="skc">${s.c}</span>${s.san?`<span class="sks">S${s.san}</span>`:""}</button>`).join("")}</div>`}
 function hint(){
   if(S.over)return "";if(!myTurn())return `<span class="red">Enemy turn…</span>`;
-  const m={atk:"⚔️ Tap a target (glowing red)",enemy:"🎯 Tap an enemy unit",ally:"⭐ Tap one of your units",skt:S.sel&&S.sel.sk!=null?(()=>{const sk=SKILLS.me[S.sel.sk];return `${sk.i} ${sk.n}: `+({foe:"tap a unit or the enemy portrait",foeU:"tap an enemy unit",ally:"tap one of your units"}[sk.tg])})():""}[S.mode];
+  const m={atk:"⚔️ Tap or drag to a target (glowing red)",enemy:"🎯 Tap or drag to an enemy unit",ally:"⭐ Tap one of your units",skt:S.sel&&S.sel.sk!=null?(()=>{const sk=SKILLS.me[S.sel.sk];return `${sk.i} ${sk.n}: `+({foe:"tap a unit or the enemy portrait",foeU:"tap an enemy unit",ally:"tap one of your units"}[sk.tg])})():""}[S.mode];
   if(m)return `<span>${m}</span><button class="btn sm" onclick="cancel()">Cancel</button>`;
-  return `<span>${S.me.skill?"Skill used":"One skill use available"}</span><button class="btn end" onclick="endTurn()">End Turn ▶</button>`;
+  return `<span>${S.me.skill?"Skill used":"One skill use available"}<small class="dtip">Tip: drag cards to play them and drag units to attack</small></span><button class="btn end" onclick="endTurn()">End Turn ▶</button>`;
 }
 function zoom(){
   if(S.mode==="roll"){const un=S.me.board.find(x=>x.u===S.sel.ru);if(!un)return "";const c=C[un.id],L=un.last;
@@ -1701,7 +1743,7 @@ function zoom(){
 function showGrave(){snd.click();S.mode="grave";S.sel=null;render()}
 function hand(){const h=S.me.hand,n=h.length;const W=Math.min(560,window.innerWidth)-50;const ov=n>1?Math.max(10,(96*n-W)/(n-1)):0;
   return `<div class="hand">${h.map((id,i)=>{const ok=myTurn()&&playable(S.me,id);const rot=n>1?(i-(n-1)/2)*Math.min(5,30/n):0;
-    return `<div class="hc ${ok?"ok":""}" style="--r:${rot}deg;--y:${Math.abs(rot)*.9}px;--ml:${-ov}px;z-index:${i+1}" onclick="tapHand(${i})">${face(id,{mini:1})}</div>`}).join("")}</div>`}
+    return `<div class="hc ${ok?"ok":""}" data-h="${i}" style="--r:${rot}deg;--y:${Math.abs(rot)*.9}px;--ml:${-ov}px;z-index:${i+1}" onclick="tapHand(${i})">${face(id,{mini:1})}</div>`}).join("")}</div>`}
 function render(){try{if(typeof BGM!=="undefined"&&BGM.on&&snd.ctx&&!FAST)BGM.play(autoMood())}catch(e){}render0()}
 function render0(){
   const app=$("#app");
@@ -1718,6 +1760,54 @@ function render0(){
    <button class="btn gold big" onclick="newGame()">Play again</button><br><button class="btn" style="margin-top:10px" onclick="SCREEN='shop';render()">🎰 Open packs</button> <button class="btn" style="margin-top:10px" onclick="SCREEN='title';render()">Title</button></div></div>`:""}`;
 }
 render();
+
+// ===== ドラッグで攻撃・カードを出す（クリックもそのまま使える） =====
+const DRG={on:false};
+(function(){
+  const NS="http://www.w3.org/2000/svg";let svg=null,line=null,head=null,ghost=null;
+  const ensure=()=>{if(svg&&document.body.contains(svg))return;svg=document.createElementNS(NS,"svg");svg.id="aimsvg";svg.innerHTML=`<defs><filter id="aimgl"><feGaussianBlur stdDeviation="3"/></filter></defs><path id="aimglow" fill="none" stroke="#ff4a5a" stroke-width="10" stroke-linecap="round" opacity=".35" filter="url(#aimgl)"/><path id="aimln" fill="none" stroke="#ffd9a0" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/><g id="aimhd"><circle r="15" fill="none" stroke="#ff4a5a" stroke-width="3"/><circle r="5" fill="#ff4a5a"/><path d="M-22 0h9M13 0h9M0 -22v9M0 13v9" stroke="#ffd9a0" stroke-width="3" stroke-linecap="round"/></g>`;document.body.appendChild(svg);line=svg.querySelector("#aimln");head=svg.querySelector("#aimhd")};
+  const draw=(x0,y0,x,y)=>{ensure();svg.style.display="block";const mx=(x0+x)/2,my=Math.min(y0,y)-Math.abs(x-x0)*.25-40;const d=`M${x0} ${y0} Q${mx} ${my} ${x} ${y}`;line.setAttribute("d",d);svg.querySelector("#aimglow").setAttribute("d",d);head.setAttribute("transform",`translate(${x} ${y})`)};
+  const hide=()=>{if(svg)svg.style.display="none";if(ghost){ghost.remove();ghost=null}document.querySelectorAll(".aimhov").forEach(e=>e.classList.remove("aimhov"))};
+  const ctr=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+  const targetAt=(x,y)=>{hide2();const el=document.elementFromPoint(x,y);show2();if(!el)return null;const av=el.closest("#opAv");if(av)return {k:"L",el:av};const fu=el.closest(".fu[data-u]");if(fu){const uid=+fu.dataset.u;return {k:S.op.board.some(b=>b.u===uid)?"F":"M",u:uid,el:fu}}if(el.closest(".hand"))return {k:"H"};return {k:"B"}};
+  let hidden=[];const hide2=()=>{hidden=[svg,ghost].filter(Boolean);hidden.forEach(e=>e.style.visibility="hidden")};const show2=()=>{hidden.forEach(e=>e.style.visibility="");hidden=[]};
+  let st=null,swallow=false;
+  document.addEventListener("pointerdown",e=>{
+    if(typeof S==="undefined"||!S||SCREEN!=="game"||S.over||!myTurn()||e.button>0)return;
+    if(S.mode&&S.mode!=="zoom")return;
+    const fu=e.target.closest(".fu[data-u]"),hc=e.target.closest(".hc[data-h]");
+    if(fu){const u=S.me.board.find(x=>x.u==fu.dataset.u);if(!u||!canAtk(u))return;st={t:"atk",u:u.u,x:e.clientX,y:e.clientY,o:ctr(fu),moved:false};}
+    else if(hc){const i=+hc.dataset.h,id=S.me.hand[i];if(id==null||!playable(S.me,id))return;st={t:"play",h:i,id,x:e.clientX,y:e.clientY,o:ctr(hc),moved:false,el:hc};}
+  },true);
+  document.addEventListener("pointermove",e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(!st.moved){if(dx*dx+dy*dy<100)return;st.moved=true;DRG.on=true;document.body.classList.add("aiming");
+      if(st.t==="atk"){S.sel={u:st.u};S.mode="atk";render()}
+      else{const c=C[st.id];if(c.tg){S.sel={h:st.h};S.mode=c.tg;render()}else{ghost=document.createElement("div");ghost.className="dghost";ghost.innerHTML=face(st.id,{mini:1});document.body.appendChild(ghost);const hcEl=document.querySelector(`.hc[data-h="${st.h}"]`);if(hcEl)hcEl.classList.add("dragsrc")}}
+      if(st.t==="atk"){const el=document.querySelector(`.fu[data-u="${st.u}"]`);if(el)st.o=ctr(el)}}
+    e.preventDefault();
+    if(ghost){ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";const t=targetAt(e.clientX,e.clientY);ghost.classList.toggle("drop",t&&t.k!=="H")}
+    else{draw(st.o[0],st.o[1],e.clientX,e.clientY);const t=targetAt(e.clientX,e.clientY);document.querySelectorAll(".aimhov").forEach(x=>x.classList.remove("aimhov"));if(t&&t.el)t.el.classList.add("aimhov")}
+  },{passive:false});
+  const end=e=>{if(!st)return;const s0=st;st=null;if(!s0.moved)return;swallow=true;setTimeout(()=>swallow=false,60);
+    const t=targetAt(e.clientX,e.clientY);hide();document.body.classList.remove("aiming");DRG.on=false;document.querySelectorAll(".dragsrc").forEach(x=>x.classList.remove("dragsrc"));
+    if(!t||S.over){cancel();return}
+    if(s0.t==="atk"){if(t.k==="F")tapFoe(t.u);else if(t.k==="L")tapOpLeader();else cancel();return}
+    const c=C[s0.id];
+    if(c.tg){if(c.tg==="ally"&&t.k==="M")tapMine(t.u);else if(c.tg==="enemy"&&t.k==="F")tapFoe(t.u);else cancel();return}
+    if(t.k!=="H"){S.sel={h:s0.h};S.mode="zoom";doPlay()}else cancel();
+  };
+  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",e=>{if(st){st=null;hide();DRG.on=false;document.body.classList.remove("aiming");cancel()}},true);
+  document.addEventListener("click",e=>{if(swallow){e.stopPropagation();e.preventDefault();swallow=false}},true);
+  const css=document.createElement("style");css.textContent=`#aimsvg{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:160;display:none;overflow:visible}
+  body.aiming{user-select:none;-webkit-user-select:none;cursor:crosshair}
+  .fu,.hc{touch-action:none}
+  .aimhov .cf,#opAv.aimhov{box-shadow:0 0 0 4px #ff4a5a,0 0 24px #ff4a5a!important;transform:scale(1.06)}
+  .fu.tgt2.aimhov .cf{box-shadow:0 0 0 4px var(--gold),0 0 24px var(--gold)!important}
+  .dghost{position:fixed;width:84px;height:120px;transform:translate(-50%,-60%) rotate(-4deg);pointer-events:none;z-index:161;opacity:.92;filter:drop-shadow(0 8px 12px #000)}
+  .dghost.drop{transform:translate(-50%,-60%) scale(1.12);filter:drop-shadow(0 0 14px #7ef0c8)}
+  .hc.dragsrc{opacity:.25}
+  .fu.ready{cursor:grab}.hc.ok{cursor:grab}`;document.head.appendChild(css);
+})();
 </script>
 </body>
 </html>
