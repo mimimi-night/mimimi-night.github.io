@@ -440,6 +440,12 @@ html.emb,html.emb body{height:100%;overflow:hidden}html.emb #app{height:100%;min
 .dgi{right:-6px}.dgm{left:-6px;color:#ff9aa4;border-color:#ff9aa4;font-weight:900}
 .dtip{display:block;font-size:10px;color:var(--sub);opacity:.8;margin-top:2px}
 .mk{color:#ff7a8c;font-weight:800;white-space:nowrap}.cf-cost i.rq{background:#5a1420;color:#ffb0bb;border:1px solid #d9455f}.cf .kws .kw{white-space:nowrap}.sancost.rqt{color:#a01830;font-weight:700}
+.cbb{font-style:normal;display:inline-block;background:#ffd76a;color:#1a140b;font-weight:900;font-size:8px;border-radius:3px;padding:0 3px;margin-right:2px;vertical-align:1px}
+.cbt{color:#8a5a00;font-weight:700}.hc.cbr .cf{box-shadow:0 0 0 2px #ffd76a,0 0 16px rgba(255,215,106,.8)!important;animation:cbp 1.2s ease-in-out infinite}
+@keyframes cbp{50%{box-shadow:0 0 0 2px #ffd76a,0 0 26px rgba(255,215,106,1)}}
+.trs{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.trc{font-size:10px;border:1px solid #ff9aa4;color:#ffb0bb;background:rgba(90,20,32,.6);border-radius:6px;padding:1px 6px;cursor:pointer}.trc.hid{border-style:dashed;cursor:default}
+.cf.t-t{border-color:#d9455f}.cf.t-t .cf-name{color:#ffb0bb}
+.cf-cost b.cdown{color:#7ef0c8!important;text-shadow:0 0 6px #3fd0b0}
 .title h1{font-size:clamp(26px,7.5vw,42px)!important;letter-spacing:.06em!important;line-height:1.15}
 </style>
 <script>try{if(window.self!==window.top)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script>
@@ -540,6 +546,24 @@ const C={
  goat:{n:"Dark Young",k:"u",c:4,a:3,h:4,ad:"3",hd:"4",i:"🐑",tr:"Mythos",tok:1,t:"Offspring of Shub-Niggurath"},
  yogs:{n:"Yog-Sothoth",k:"u",c:8,san:5,a:6,h:9,i:"⭕",tr:"Mythos",req:3,kw:["shield"],sc:"1D3/1D10",t:"Summon: 3 marks. Guard. On play: draw 3 cards and gain 2 MP. Enemy makes a SAN check 1D3/1D10",on:p=>{draw(p,3);p.mp+=2}},
  hastur:{n:"Hastur",k:"u",c:7,san:4,a:6,h:6,i:"🌬",tr:"Mythos",req:2,kw:["terror","surp"],sc:"1/1D8",t:"Summon: 2 marks. Terror, Ambush. On play: frighten all enemy units (they can’t attack for 1 turn). Enemy makes a SAN check 1/1D8",on:p=>foe(p).board.forEach(u=>u.fear=1)},
+ // ── 小説の人物たち（場にいるあいだ、ほかのカードに反応する）
+ armitage:{n:"Dr. Armitage",k:"u",c:4,a:2,h:5,i:"🧓",tr:"Person",t:"On play: draw 1 card. ◆While on the field, your Tomes cost 1 less. Whenever you use a Tome, deal 1 damage to all enemy units",on:p=>draw(p,1),cm:c=>c.tr==="Tome"?1:0,w:[{on:"mine",if:x=>x.c.tr==="Tome",fx:p=>{const F=foe(p);[...F.board].forEach(u=>dmgU(F,u,1))}}]},
+ rice:{n:"Professor Rice",k:"u",c:2,a:2,h:2,i:"🧔",tr:"Person",t:"◆Whenever you play a card costing 2 or less, draw 1 card (once per turn)",w:[{on:"mine",if:x=>x.c.c<=2,once:1,fx:p=>draw(p,1)}]},
+ morgan:{n:"Professor Morgan",k:"u",c:2,a:2,h:3,i:"🎯",tr:"Person",t:"◆Whenever you play a unit, deal 1 damage to the strongest enemy unit",w:[{on:"mine",if:x=>x.c.k==="u",fx:p=>{const t=strongest(foe(p));if(t)dmgU(foe(p),t,1)}}]},
+ dyer:{n:"Professor Dyer",k:"u",c:3,a:2,h:4,i:"🧭",tr:"Person",t:"On play: draw 1 card. ◆Whenever you play a Person, it gets +1/+1",on:p=>draw(p,1),w:[{on:"mine",if:x=>x.u&&C[x.u.id].tr==="Person",fx:(p,me,x)=>{x.u.a+=1;x.u.h+=1;x.u.mh+=1}}]},
+ danforth:{n:"Danforth",k:"u",c:2,a:2,h:3,i:"🎒",tr:"Person",kw:["surp"],t:"Ambush. ◆While your SAN is 20 or less, attack +2 (“Tekeli-li!”)",am:(u,p)=>p&&p.san<=20?2:0},
+ legrasse:{n:"Inspector Legrasse",k:"u",c:3,a:3,h:3,i:"👮",tr:"Person",t:"◆Whenever the enemy plays a unit costing 3 or less, deal 2 damage to it",w:[{on:"foe",if:x=>x.u&&x.c.c<=3,fx:(p,me,x)=>dmgU(foe(p),x.u,2)}]},
+ johansen:{n:"Captain Johansen",k:"u",c:4,a:3,h:5,i:"⚓",tr:"Person",t:"◆Whenever the enemy plays a card costing 6 or more, deal 3 damage to the enemy leader (or to that unit, if it’s a unit)",w:[{on:"foe",if:x=>x.c.c>=6,fx:(p,me,x)=>{if(x.u&&foe(p).board.includes(x.u))dmgU(foe(p),x.u,3);else dmgL(foe(p),3)}}]},
+ gilman:{n:"Walter Gilman",k:"u",c:2,a:1,h:3,i:"📐",tr:"Person",t:"◆Whenever you play a spell or trap, this unit gets +1/+1",w:[{on:"mine",if:x=>x.c.k!=="u",fx:(p,me)=>{me.a+=1;me.h+=1;me.mh+=1}}]},
+ wilmarth:{n:"Professor Wilmarth",k:"u",c:3,a:2,h:4,i:"📼",tr:"Person",t:"◆Whenever any unit is destroyed (either side), gain 1 SAN",w:[{on:"die",fx:p=>healSan(p,1)}]},
+ // ── 罠（伏せておくと、相手が動いたときに自動で発動）
+ tr_rev:{n:"The Reversed Formula",k:"t",c:2,i:"🌘",tr:"Trap",t:"Trap: when the enemy plays a unit costing 5 or less, destroy it",trap:{on:"unit",ok:x=>x.c.c<=5,fx:()=>true}},
+ tr_ram:{n:"Ramming Ship",k:"t",c:2,i:"🚢",tr:"Trap",t:"Trap: when the enemy plays a unit costing 6 or more, deal 6 damage to it",trap:{on:"unitIn",ok:x=>x.c.c>=6,fx:(o,x)=>{dmgU(foe(o),x.u,6)}}},
+ tr_shot:{n:"Ambush Gunshot",k:"t",c:1,i:"💥",tr:"Trap",t:"Trap: when an enemy unit attacks, stop the attack and deal 2 damage to it (destroy it if it costs 2 or less)",trap:{on:"atk",fx:(o,x)=>{if(C[x.u.id].c<=2)kill(foe(o),x.u);else dmgU(foe(o),x.u,2);return true}}},
+ tr_powder:{n:"Powder of Ibn-Ghazi",k:"t",c:2,i:"✨",tr:"Trap",t:"Trap: when the enemy casts a spell, counter it. If it cost 3 or more, draw 1 card",trap:{on:"spell",fx:(o,x)=>{if(x.c.c>=3)draw(o,1);return true}}},
+ tr_scream:{n:"Scream of Madness",k:"t",c:1,i:"😱",tr:"Trap",t:"Trap: when an enemy unit attacks, stop the attack, frighten it, and enemy SAN -2",trap:{on:"atk",fx:(o,x)=>{x.u.fear=1;loseSan(foe(o),2,"Scream of Madness");return true}}},
+ tr_deep:{n:"Deep One Ambush",k:"t",c:2,i:"🌊",tr:"Trap",t:"Trap: when an enemy unit attacks, stop the attack and deal 3 damage to it",trap:{on:"atk",fx:(o,x)=>{dmgU(foe(o),x.u,3);return true}}},
+ tr_curse:{n:"Curse Reversal",k:"t",c:3,i:"🔁",tr:"Trap",t:"Trap: when the enemy casts a spell, counter it and enemy SAN -2",trap:{on:"spell",fx:(o,x)=>{loseSan(foe(o),2,"Curse Reversal");return true}}},
  // ── 深きものの教団（あいて）
  cultist:{n:"Fanatic",k:"u",c:1,a:1,h:1,i:"🧎",tr:"Cult",t:"On death: enemy SAN -1",die:p=>loseSan(foe(p),1,"Fanatic’s Curse")},
  deep:{n:"Deep One",k:"u",c:2,a:2,h:2,i:"🐸",tr:"Deep One",t:"On play: +1/+0 for each other Deep One",on:(p,u)=>{u.a+=p.board.filter(x=>x!==u&&C[x.id].tr==="Deep One").length}},
@@ -556,8 +580,8 @@ const C={
 };
 for(const id in C){const c=C[id];if(c.k==='u'){if(!c.ad)c.ad=spec(c.a,DIE(c.c));if(!c.hd)c.hd=spec(c.h,DIE(c.c))}}
 const DECK_DET=["dog","dog","reporter","reporter","boxer","boxer","cop","cop","hunter","hunter","doctor","doctor","friends","friends","veteran","painter","painter","patient","patient","ghast","ghast","dynamite","dynamite","sign","sign","necro","necro","key","key","veteran"];
-const DECK_OP=["cultist","cultist","cultist","deep","deep","deep","ghoul","ghoul","priest","priest","warrior","warrior","warrior","migo","migo","vamp","vamp","shog","shog","hybrid","hybrid","dagon","whisper","whisper","curse","curse","rites","choir","priest","migo"];
-const DECK_PRI=["blk","blk","blk","choir","choir","choir","altar","altar","priest","priest","priest","dog","dog","hybrid","ghast","knifeoff","rites","rites","rites","mirror2","mirror2","mirror2","whisper","whisper","sign","sign","curse","curse","nyar","king"];
+const DECK_OP=["cultist","cultist","cultist","deep","deep","deep","ghoul","ghoul","priest","priest","warrior","warrior","warrior","migo","migo","vamp","vamp","shog","shog","hybrid","hybrid","dagon","whisper","tr_deep","curse","tr_curse","rites","choir","priest","migo"];
+const DECK_PRI=["blk","blk","blk","choir","choir","choir","altar","altar","priest","priest","priest","dog","dog","hybrid","ghast","knifeoff","rites","rites","rites","mirror2","mirror2","mirror2","whisper","whisper","sign","sign","tr_scream","tr_scream","nyar","king"];
 const CLASSES={
  det:{n:"Detective",i:"🕵️",col:"#3fd0b0",style:"Rally allies; win by numbers",diff:"★☆☆ Easy",deck:DECK_DET,
   sk:[{id:"look",n:"Spot Hidden",i:"🔎",c:1,t:"Look at the top 3 cards; take 1",pick:"top"},{id:"gun",n:"Handgun",i:"🔫",c:2,t:"2 damage to an enemy unit or leader",tg:"foe"},{id:"psy",n:"Psychoanalysis",i:"🧠",c:2,t:"Recover 3 SAN"}]},
@@ -588,12 +612,12 @@ const MAD=p=>p.madAt||[20,10];
 const lvl=p=>{const m=MAD(p);return p.san<=m[1]?2:p.san<=m[0]?1:0};
 const awake=p=>lvl(p)>=1;
 const owner=u=>S.me.board.includes(u)?S.me:S.op;
-const A=u=>u.a+(lvl(owner(u))>=1?1:0);
+const A=u=>{const o=owner(u),m=C[u.id].am;return u.a+(o&&lvl(o)>=1?1:0)+(m?m(u,o):0)};
 const LV=[null,{n:"Madness Awakened",i:"🌀",t:"All units +1 attack / “while Madness Awakened” cards get stronger"},{n:"Abyssal Resonance",i:"🌑",t:"Also each turn: +1 card · +1 MP (but SAN -1)"}];
 const hasK=(u,k)=>u.kw.includes(k);
 const foeSan=hp=>Math.max(10,Math.min(30,Math.round(hp*1.2)));
 const foeMad=sm=>[Math.round(sm*2/3),Math.round(sm/3)];
-function side(name,face,list,o={}){const hp=o.hp||HP,sm=o.smax||SANMAX;return {name,face,hp,mhp:hp,san:sm,smax:sm,mp:0,maxmp:0,deck:shuf([...list]),hand:[],board:[],grave:[],skill:false,turns:0,luck:o.luck||0,bonusU:o.bonusU,mythU:o.mythU||0,mpBonus:o.mpBonus||0,mark:0,madAt:o.foe?foeMad(sm):undefined}}
+function side(name,face,list,o={}){const hp=o.hp||HP,sm=o.smax||SANMAX;return {name,face,hp,mhp:hp,san:sm,smax:sm,mp:0,maxmp:0,deck:shuf([...list]),hand:[],board:[],grave:[],skill:false,turns:0,luck:o.luck||0,bonusU:o.bonusU,mythU:o.mythU||0,mpBonus:o.mpBonus||0,mark:0,traps:[],spT:0,tomeT:0,madAt:o.foe?foeMad(sm):undefined}}
 let CL="det";
 function newGame(cl){
   snd.init();if(cl)CL=cl;const K=CLASSES[CL];SCREEN='game';
@@ -619,10 +643,22 @@ function summonTok(p,id){if(p.board.length>=5)return;const u=mkU(id,p);p.board.p
 
 // ── ダメージ・回復
 function dmgU(p,u,n){if(n<=0)return;u.h-=n;fx(`[data-u="${u.u}"]`,"-"+n,"#ff6b7a");snd.hit();if(u.h<=0)kill(p,u)}
-function kill(p,u){const i=p.board.indexOf(u);if(i<0)return;if(!FAST&&typeof PFX!=="undefined"){const el=document.querySelector(`[data-u="${u.u}"]`);if(el){const r=el.getBoundingClientRect();setTimeout(()=>PFX.death({getBoundingClientRect:()=>r}),90)}}p.board.splice(i,1);log(`${C[u.id].n} fell`);const c=C[u.id];if(!c.tok)p.grave.push(u.id);if(c.die)c.die(p)}
+function kill(p,u){const i=p.board.indexOf(u);if(i<0)return;if(!FAST&&typeof PFX!=="undefined"){const el=document.querySelector(`[data-u="${u.u}"]`);if(el){const r=el.getBoundingClientRect();setTimeout(()=>PFX.death({getBoundingClientRect:()=>r}),90)}}p.board.splice(i,1);log(`${C[u.id].n} fell`);const c=C[u.id];if(!c.tok)p.grave.push(u.id);if(c.die)c.die(p);emit("die",{p,u})}
 function dmgL(p,n){if(n<=0)return;p.hp=Math.max(0,p.hp-n);fx(p===S.me?"#meAv":"#opAv","-"+n,"#ff6b7a");snd.hit(n>=4);if(n>=4)shake();check()}
 function loseSan(p,n,why){if(n<=0)return;const was=lvl(p);p.san=Math.max(0,p.san-n);fx(p===S.me?"#meAv":"#opAv","SAN-"+n,"#d48cff");snd.san();log(`${who(p)}: SAN -${n} (${why})`);
   const now=lvl(p);if(now>was&&p.san>0){const L=LV[now];log(`${who(p)} reached [${L.n}]: ${L.t}`);if(p===S.me){banner(`${L.i} ${L.n}<small>${L.t}</small>`,1);if(!FAST)PFX.mad(now)}snd.mad()}check()}
+const onB=(p,id)=>p.board.some(u=>u.id===id);
+const isCult=u=>["Cult","Deep One"].includes(C[u.id].tr);
+function comboFx(p,c){log(`✦ Combo! ${c.n}“${c.cb.n}”`);if(!FAST){if(p===S.me)banner(`✦ Combo!<small>${c.n}“${c.cb.n}”</small>`,1);if(typeof PFX!=="undefined")PFX.spell("rgba(255,215,110,.45)")}snd.mad&&0}
+function trapCheck(o,ev,x){if(!o.traps||!o.traps.length||S.over)return false;
+  const i=o.traps.findIndex(id=>{const T=C[id].trap;return T.on===ev&&(!T.ok||T.ok(x))});if(i<0)return false;
+  const id=o.traps.splice(i,1)[0],c=C[id];o.grave.push(id);log(`⚠ ${who(o)}’s trap “${c.n}” activates!`);
+  if(!FAST){banner(`⚠ Trap!<small>${who(o)}’s “${c.n}”</small>`,1);if(typeof PFX!=="undefined")PFX.flash&&PFX.flash("rgba(255,80,90,.35)")}
+  const r=c.trap.fx(o,x);if(c.cb&&c.cb.ok(o,x)){c.cb.fx(o,x);comboFx(o,c)}check();return r===true}
+function emit(ev,x){if(S.over)return;for(const P of [S.me,S.op]){for(const u of [...P.board]){const ws=C[u.id].w;if(!ws||!P.board.includes(u))continue;
+  ws.forEach((w,wi)=>{if(S.over)return;let hit=false;if(ev==="play"){if(x.u===u)return;hit=(w.on==="mine"&&x.p===P)||(w.on==="foe"&&x.p!==P)}else hit=w.on===ev;
+   if(!hit||(w.if&&!w.if(x,P,u)))return;const k="w"+wi;if(w.once){if(u[k]===P.turns)return;u[k]=P.turns}
+   w.fx(P,u,x);log(`◆ ${C[u.id].n}’s ability triggers`);if(!FAST)fx(`[data-u="${u.u}"]`,"◆","#ffd76a")})}}}
 function addMark(p,n,why){p.mark=(p.mark||0)+n;fx(p===S.me?"#meAv":"#opAv","Mark +"+n,"#ff7a8c");log(`${who(p)}: summoning marks +${n} (${why})`)}
 function sacrifice(p,u){if(!u||!p.board.includes(u))return 0;const a=A(u);log(`${who(p)} got “${C[u.id].n}” as a sacrifice`);kill(p,u);addMark(p,1,"Sacrifice");if(!FAST&&typeof PFX!=="undefined")PFX.spell("rgba(200,40,60,.4)");return a}
 function healSan(p,n){p.san=Math.min(p.smax||SANMAX,p.san+n);fx(p===S.me?"#meAv":"#opAv","SAN+"+n,"#7ef0c8")}
@@ -643,7 +679,7 @@ function nextDice(){const o=S.dice[0];if(!o)return;const el=$("#dice");snd.dice(
 
 // ── ターン
 function begin(p){
-  S.turn=p===S.me?"me":"op";p.turns++;
+  S.turn=p===S.me?"me":"op";p.turns++;p.spT=0;p.tomeT=0;
   if(p===S.me&&p.turns===1&&CLASSES[CL]&&CLASSES[CL].foeSan){const n=CLASSES[CL].foeSan;S.op.san=Math.max(1,S.op.san-n);log(`The heretic’s presence: enemy SAN -${n}`)}
   p.maxmp=Math.min(10,p.maxmp+1);p.mp=p.maxmp+(p.mpBonus||0);p.skill=false;
   p.board.forEach(u=>{u.sick=false;u.done=false;u.born=false;if(u.fear){u.fear=0;u.done=true}const c=C[u.id];if(c.tick)c.tick(p)});
@@ -657,21 +693,25 @@ function begin(p){
 function endTurn(){if(S.turn!=="me"||busy||S.over)return;snd.click();begin(S.op)}
 
 // ── 行動（共通）
-function canPay(p,c){return p.mp>=c.c&&(!c.san||p.san>c.san)}
+function costOf(p,c){let d=0;for(const u of (p&&p.board)||[]){const m=C[u.id].cm;if(m)d+=m(c,p)}return Math.max(0,c.c-d)}
+function canPay(p,c){return p.mp>=costOf(p,c)&&(!c.san||p.san>c.san)}
 function needsTarget(c,p){if(c.tg==="enemy")return foe(p).board.length>0;if(c.tg==="ally")return p.board.length>0;return true}
-function playable(p,id){const c=C[id];if(!canPay(p,c))return false;if(c.req&&(p.mark||0)<c.req)return false;if(c.k==="u")return p.board.length<5;return needsTarget(c,p)}
+function playable(p,id){const c=C[id];if(!canPay(p,c))return false;if(c.req&&(p.mark||0)<c.req)return false;if(c.k==="t")return (p.traps||[]).length<2;if(c.k==="u")return p.board.length<5;return needsTarget(c,p)}
 function play(p,hi,t){
   const id=p.hand[hi],c=C[id];if(!playable(p,id))return false;
-  p.mp-=c.c;p.hand.splice(hi,1);if(c.req){p.mark-=c.req;log(`${who(p)}: spent ${c.req} marks to summon ${c.n}`);if(p===S.me&&!FAST)banner(`🌑 ${c.n}<small>Offered ${c.req} summoning marks offered</small>`,1)}if(c.san)loseSan(p,c.san,`${c.n} cost`);
+  p.mp-=costOf(p,c);p.hand.splice(hi,1);if(c.req){p.mark-=c.req;log(`${who(p)}: spent ${c.req} marks to summon ${c.n}`);if(p===S.me&&!FAST)banner(`🌑 ${c.n}<small>Offered ${c.req} summoning marks offered</small>`,1)}if(c.san)loseSan(p,c.san,`${c.n} cost`);
   log(`${who(p)}: ${c.n}`);snd.play();if(!FAST&&c.k==="s")PFX.spell(c.tr==="Tome"||c.tr==="Mythos"?"rgba(150,60,220,.45)":c.tr==="Relic"?"rgba(230,180,80,.4)":"rgba(120,200,190,.35)");if(!FAST&&c.k==="u"&&p===S.op)setTimeout(()=>{const uu=p.board[p.board.length-1];if(uu)PFX.summon(`[data-u="${uu.u}"]`,"#ff6b7a")},140);
-  if(c.k==="u"){const u=mkU(id,p);p.board.push(u);if(p===S.me)S.lastU=u;if(c.on)c.on(p,u);if(c.sc)sanCheck(foe(p),c.sc,`${c.n} seen`)}
-  else{p.grave.push(id);if(c.fx)c.fx(p,t);if(c.sc)sanCheck(foe(p),c.sc,c.n)}
+  if(c.k==="t"){p.traps.push(id);log(p===S.me?`Set trap “${c.n}”`:`${who(p)}: set a face-down card`);if(!FAST)fx(p===S.me?"#meAv":"#opAv","Trap","#ff9aa4");emit("play",{c,p});check();return true}
+  if(c.k!=="u"){p.spT=(p.spT||0)+1;if(c.tr==="Tome")p.tomeT=(p.tomeT||0)+1}
+  if(trapCheck(foe(p),c.req?"god":c.k==="u"?"unit":"spell",{c,p,t})){p.grave.push(id);log(`“${c.n}” was countered`);check();return true}
+  if(c.k==="u"){const u=mkU(id,p);p.board.push(u);if(p===S.me)S.lastU=u;if(c.on)c.on(p,u);if(c.cb&&c.cb.ok(p,u)){c.cb.fx(p,t,u);comboFx(p,c)}if(c.sc)sanCheck(foe(p),c.sc,`${c.n} seen`);trapCheck(foe(p),"unitIn",{c,p,u});emit("play",{c,p,u})}
+  else{p.grave.push(id);if(c.fx)c.fx(p,t);if(c.cb&&c.cb.ok(p,t)){c.cb.fx(p,t);comboFx(p,c)}if(c.sc)sanCheck(foe(p),c.sc,c.n);emit("play",{c,p,t})}
   check();return true;
 }
 const canAtk=u=>!u.done&&!u.fear&&(!u.sick||hasK(u,"surp"));
 function legal(p,u){const e=foe(p);const sh=e.board.filter(x=>hasK(x,"shield"));return {units:canAtk(u)?(sh.length?sh:e.board):[],leader:canAtk(u)&&!sh.length}}
 function attack(p,u,t){
-  const e=foe(p);u.done=true;snd.atk();if(!FAST&&typeof PFX!=="undefined")PFX.slash(`[data-u="${u.u}"]`,t==="L"?(e===S.me?"#meAv":"#opAv"):`[data-u="${t.u}"]`);
+  const e=foe(p);u.done=true;if(trapCheck(e,"atk",{p,u,t})){log(`${C[u.id].n}’s attack was stopped`);check();return}snd.atk();if(!FAST&&typeof PFX!=="undefined")PFX.slash(`[data-u="${u.u}"]`,t==="L"?(e===S.me?"#meAv":"#opAv"):`[data-u="${t.u}"]`);
   if(t==="L"){const ua=A(u);if(hasK(u,"terror")){loseSan(e,ua+2,`${C[u.id].n}’s terror`);log(`${C[u.id].n} spreads terror (SAN -${ua+2})`);return}dmgL(e,ua);log(`${C[u.id].n} attacks the leader (${ua})`);return}
   const ua=A(u),ta=A(t);log(`${C[u.id].n} ⚔ ${C[t.id].n}`);dmgU(e,t,ua);dmgU(p,u,ta);check();
 }
@@ -724,7 +764,8 @@ const RARITY={dog:"C",reporter:"C",boxer:"C",cop:"C",hunter:"R",doctor:"R",frien
  nurse:"C",orderly:"C",surgeon:"R",chief:"E",scalpel:"C",bandage:"C",sedative:"R",ward:"R",
  acolyte:"C",cat:"C",dreamer:"R",byakhee:"R",shambler:"E",eibon:"R",binding:"R",trap:"E",
  librarian:"R",colour:"C",lamp:"R",carter:"E",west:"E",elder:"M",yog:"M",
- blk:"C",knifeoff:"C",rites:"C",choir:"R",altar:"R",mirror2:"R",nyar:"M",king:"M",azath:"M",cthulhu:"M",shub:"M",yogs:"M",hastur:"M"};
+ blk:"C",knifeoff:"C",rites:"C",choir:"R",altar:"R",mirror2:"R",nyar:"M",king:"M",azath:"M",cthulhu:"M",shub:"M",yogs:"M",hastur:"M",
+ armitage:"E",rice:"R",morgan:"R",dyer:"R",danforth:"C",legrasse:"R",johansen:"E",gilman:"C",wilmarth:"R",tr_rev:"E",tr_ram:"R",tr_shot:"C",tr_powder:"R",tr_scream:"C",tr_deep:"C",tr_curse:"R"};
 const CARDCL={friends:"det",assist:"arc",porter:"arc",guide:"arc",prof:"arc",mummy:"arc",idol:"arc",dagger:"arc",tablet:"arc",scarab:"arc",statue:"arc",lamp:"arc",
  nurse:"doc",orderly:"doc",surgeon:"doc",chief:"doc",scalpel:"doc",bandage:"doc",sedative:"doc",ward:"doc",
  acolyte:"occ",cat:"occ",dreamer:"occ",byakhee:"occ",shambler:"occ",eibon:"occ",binding:"occ",trap:"occ"};
@@ -738,6 +779,7 @@ function defaultSave(){const col={};Object.values(CLASSES).forEach(k=>{const cnt
   const decks={};for(const k in CLASSES)decks[k]=[...CLASSES[k].deck];return {coins:100,col,decks,wins:0,packs:0}}
 function load(){let d=null;try{const t=localStorage.getItem(KEY);if(t)d=JSON.parse(t)}catch(e){d=MEMSAVE}SAVE=d||defaultSave();
   for(const k in CLASSES)if(!SAVE.decks[k])SAVE.decks[k]=[...CLASSES[k].deck];
+  if(!SAVE.giftPeople){SAVE.giftPeople=1;SAVE.freePacks=(SAVE.freePacks||0)+3;setTimeout(()=>{try{toast("New Person and Trap cards! Here are 3 free packs")}catch(e){}},1500)}
   for(const k in CLASSES){const cnt={};CLASSES[k].deck.forEach(x=>cnt[x]=(cnt[x]||0)+1);for(const x in cnt)SAVE.col[x]=Math.max(SAVE.col[x]||0,cnt[x])}}
 function save(){MEMSAVE=SAVE;try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}}
 load();
@@ -817,7 +859,7 @@ function deckHTML(){const cl=DKCL,d=SAVE.decks[cl],cnt={};d.forEach(x=>cnt[x]=(c
    <div class="dhd">Current deck <small>tap to remove one</small><button class="btn sm" onclick="resetDeck()">Reset to starter</button></div>
    <div class="dkl">${inDeck.length?inDeck.map(x=>`<button class="dkc" style="--rc:${RAR[RARITY[x]||"C"].col}" onclick="dk('${x}',-1)"><i class="dkcc">${C[x].c}</i><span>${C[x].n}</span><b>×${cnt[x]}</b></button>`).join(""):`<div class="pinfo">No cards yet</div>`}</div>
    <div class="dhd">Your collection <small>tap to add one · ⓘ for details</small></div>
-   <div class="dflt"><div>${[["all","All"],["u","Unit"],["s","Spell"]].map(([k,n])=>`<button class="chip ${DKF===k?"on":""}" onclick="DKF='${k}';render()">${n}</button>`).join("")}</div>
+   <div class="dflt"><div>${[["all","All"],["u","Unit"],["s","Spell"],["t","Trap"]].map(([k,n])=>`<button class="chip ${DKF===k?"on":""}" onclick="DKF='${k}';render()">${n}</button>`).join("")}</div>
      <div>${[0,1,2,3,4,5,6,7].map(c=>`<button class="chip cc ${DKC===c?"on":""}" onclick="DKC=${c};render()">${c===0?"Any cost":c===7?"7+":c}</button>`).join("")}</div></div>
    <div class="dg">${list.map(x=>{const n=cnt[x]||0,mx=Math.min(maxCopy(x),SAVE.col[x]),can=n<mx&&d.length<30;return `<div class="dgc ${n?"in":""} ${n>=mx?"max":!can?"no":""}" style="--rc:${RAR[RARITY[x]||"C"].col}" onclick="${can?`dk('${x}',1)`:`toast('${n>=mx?"You can’t add more copies":"The deck is full"}')`}">${face(x,{mini:1})}
      <div class="dgb"><b>${n}</b> / ${mx}${n>=mx?" <em>MAX</em>":""}</div><button class="dgi" onclick="event.stopPropagation();peek('${x}')">ⓘ</button>${n?`<button class="dgm" onclick="event.stopPropagation();dk('${x}',-1)">−</button>`:""}</div>`}).join("")||`<div class="pinfo">No cards match</div>`}</div>
@@ -1253,6 +1295,27 @@ Object.assign(ART,{
   <path d="M50 52 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1z" fill="${AK}"/>`,
 });
 FACE_ART["⛪"]="pri";FACE_ART["🎭"]="king";FACE_ART["🦑"]="cthulhu";
+// 小説の人物たちと、罠カードの手描きSVG
+const A_beard=`<path d="M41 50 Q44 62 50 64 Q56 62 59 50 Q55 54 50 54 Q45 54 41 50Z" fill="${AB}" opacity=".85"/>`;
+const A_spec=`<circle cx="45" cy="42" r="3.4" fill="none" stroke="${AB}" stroke-width="1.1"/><circle cx="55" cy="42" r="3.4" fill="none" stroke="${AB}" stroke-width="1.1"/><path d="M48.4 42 h3.2" stroke="${AB}" stroke-width="1"/>`;
+Object.assign(ART,{
+ armitage:A_bust(`<path d="M39 32 Q41 24 50 24 Q59 24 61 32 Q56 28 50 28 Q44 28 39 32Z" fill="${AB}" opacity=".9"/>`,`${A_beard}<rect x="58" y="70" width="18" height="22" fill="#5a1420" stroke="${AB}" stroke-width=".8"/><path d="M61 76 h12 M61 80 h12 M61 84 h9" stroke="${AB}" stroke-width=".7" opacity=".7"/><path d="M60 66 q8 -10 14 -4" stroke="#ffd76a" stroke-width="1.2" fill="none"/>`,A_spec),
+ rice:A_bust(A_H.bowler,`${A_beard}<path d="M24 66 Q30 60 38 64" stroke="${AB}" stroke-width="1" fill="none" opacity=".5"/><path d="M62 74 l14 -12 l3 3 l-14 12z" fill="${AB}"/><circle cx="77" cy="61" r="3" fill="#a86be0"/>`,A_eyes(42)),
+ morgan:A_bust(A_H.flat,`<path d="M18 84 L80 58 L82 62 L22 88Z" fill="${AK}" stroke="${AB}" stroke-width=".8"/><path d="M70 62 l6 -2" stroke="${AB}" stroke-width="2"/><rect x="28" y="80" width="10" height="6" fill="#6a4a2a" transform="rotate(-22 33 83)"/>`,A_eyes(42)),
+ dyer:A_bust(`<path d="M32 34 Q32 18 50 18 Q68 18 68 34 Q60 30 50 30 Q40 30 32 34Z" fill="#6a5a44"/><path d="M30 34 Q50 40 70 34" stroke="${AB}" stroke-width="2.4" fill="none"/>`,`<path d="M28 100 Q30 74 50 70 Q70 74 72 100Z" fill="#3a2e22"/><path d="M36 76 Q50 84 64 76" stroke="${AB}" stroke-width="2" fill="none" opacity=".7"/><path d="M0 100 L16 70 L28 86 L40 64 L58 100Z" fill="${AB}" opacity=".18"/>`,`${A_eyes(43)}<path d="M44 52 h12" stroke="${AB}" stroke-width=".8" opacity=".5"/>`),
+ danforth:A_bust(`<path d="M36 32 Q36 20 50 20 Q64 20 64 32 Q58 28 50 28 Q42 28 36 32Z" fill="#6a5a44"/>`,`<path d="M28 100 Q30 74 50 70 Q70 74 72 100Z" fill="#3a2e22"/><path d="M60 20 q8 -6 14 -2 M64 14 q6 -2 10 2" stroke="#a86be0" stroke-width="1.2" fill="none"/><text x="66" y="30" font-size="7" fill="#a86be0" font-family="serif">!!</text>`,`<circle cx="45" cy="42" r="2.4" fill="#fff"/><circle cx="55" cy="42" r="2.4" fill="#fff"/><circle cx="45" cy="42" r=".9" fill="#000"/><circle cx="55" cy="42" r=".9" fill="#000"/><ellipse cx="50" cy="52" rx="3" ry="2.4" fill="#000"/>`),
+ legrasse:A_bust(A_H.helmet,`<path d="M44 68 l6 4 l6 -4 v8 l-6 4 l-6 -4z" fill="#ffd76a" opacity=".9"/><path d="M16 96 Q22 84 30 90 M84 96 Q78 84 70 90" stroke="#3fd0b0" stroke-width="1.2" fill="none" opacity=".5"/>`,`${A_eyes(42)}<path d="M44 50 Q50 47 56 50" stroke="${AB}" stroke-width="1.6" fill="none"/>`),
+ johansen:A_bust(`<path d="M34 32 L38 22 H62 L66 32Z" fill="${AK}"/><path d="M36 30 H64" stroke="${AB}" stroke-width="1"/><path d="M47 24 l3 -2 l3 2" stroke="#ffd76a" stroke-width="1.2" fill="none"/>`,`${A_beard}${A_waves}<path d="M64 60 v20 M56 70 h16 M58 80 q6 6 12 0" stroke="${AB}" stroke-width="2" fill="none"/><circle cx="64" cy="58" r="2.4" fill="none" stroke="${AB}" stroke-width="1.4"/>`,A_eyes(42)),
+ gilman:A_bust(``,`<path d="M10 20 L34 8 L30 34Z M90 24 L70 10 L72 36Z" fill="none" stroke="#a86be0" stroke-width="1" opacity=".7"/><path d="M58 74 L78 62 L80 84Z" fill="none" stroke="#ffd76a" stroke-width="1.2"/><path d="M62 76 L76 68" stroke="#ffd76a" stroke-width=".7"/>`,`<circle cx="45" cy="42" r="1.4" fill="${AB}"/><circle cx="55" cy="42" r="1.4" fill="${AB}"/><path d="M43 47 l4 1 M57 47 l-4 1" stroke="${AB}" stroke-width=".6" opacity=".6"/>`),
+ wilmarth:A_bust(A_H.flat,`<rect x="56" y="64" width="24" height="18" rx="2" fill="${AK}" stroke="${AB}" stroke-width=".8"/><circle cx="62" cy="73" r="4" fill="none" stroke="${AB}" stroke-width="1.2"/><circle cx="74" cy="73" r="4" fill="none" stroke="${AB}" stroke-width="1.2"/><path d="M66 22 q8 -8 16 0 q-8 4 -16 0z" fill="#d9455f" opacity=".6"/>`,A_spec),
+ tr_rev:`<circle cx="50" cy="50" r="40" fill="${AK}"/><path d="M78 50 A28 28 0 1 1 64 26" fill="none" stroke="#ffd76a" stroke-width="2.4"/><path d="M64 18 L66 28 L56 28" fill="none" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round"/><text x="50" y="56" text-anchor="middle" font-size="12" fill="${AB}" font-family="serif" transform="scale(-1 1) translate(-100 0)">YOG</text>`,
+ tr_ram:`${A_waves}<path d="M12 70 L86 60 L92 70 L22 80Z" fill="${AK}"/><path d="M40 62 V30 M58 60 V24" stroke="${AK}" stroke-width="3"/><path d="M40 32 Q52 40 40 52Z M58 26 Q72 36 58 50Z" fill="${AB}" opacity=".85"/><path d="M86 60 L98 52 M90 66 L100 64" stroke="#ffd76a" stroke-width="2" stroke-linecap="round"/><circle cx="96" cy="40" r="8" fill="#3fd0b0" opacity=".4"/>`,
+ tr_shot:`${A_halo()}<path d="M14 60 H62 L66 66 H40 L36 72 H24 L20 86 H12 L16 72 H14Z" fill="${AK}"/><path d="M62 60 L70 56" stroke="${AK}" stroke-width="3"/><path d="M72 54 l10 -6 l-4 8 l10 2 l-10 4 l6 8 l-10 -4 l-2 10 l-4 -10" fill="#ffd76a"/>`,
+ tr_powder:`${A_halo()}<path d="M36 70 Q32 90 50 92 Q68 90 64 70 Z" fill="${AK}"/><path d="M40 70 H60 V64 H40Z" fill="${AB}"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<circle cx="${30+i*5+(i%2)*3}" cy="${56-i%3*8-i*1.6}" r="${1+i%3*.6}" fill="#ffd76a" opacity="${.9-i*.07}"/>`).join("")}<path d="M60 20 q6 6 0 12 q-6 6 0 12" stroke="#a86be0" stroke-width="1.2" fill="none" opacity=".7"/>`,
+ tr_scream:`${A_halo(36,44)}<path d="M50 14 Q30 16 30 44 Q30 70 50 74 Q70 70 70 44 Q70 16 50 14Z" fill="${AK}"/><ellipse cx="43" cy="38" rx="4" ry="6" fill="#000"/><ellipse cx="57" cy="38" rx="4" ry="6" fill="#000"/><ellipse cx="50" cy="58" rx="6" ry="10" fill="#000"/><path d="M14 30 q-6 10 0 20 M86 30 q6 10 0 20 M8 24 q-10 16 0 32 M92 24 q10 16 0 32" stroke="#d9455f" stroke-width="1.6" fill="none"/>`,
+ tr_deep:`${A_waves}<path d="M30 80 Q28 56 40 46 Q46 34 56 40 Q66 46 64 60 L70 80Z" fill="#1d4a44"/><circle cx="46" cy="50" r="3" fill="#ffd76a"/><circle cx="56" cy="50" r="3" fill="#ffd76a"/><path d="M40 60 l-8 6 M62 62 l8 6" stroke="#1d4a44" stroke-width="3"/><path d="M8 72 q8 -6 16 0" stroke="${AB}" stroke-width="1" fill="none" opacity=".5"/>`,
+ tr_curse:`<circle cx="50" cy="50" r="40" fill="${AK}"/><path d="M24 50 A26 26 0 0 1 76 50" fill="none" stroke="#d9455f" stroke-width="2.4"/><path d="M76 50 A26 26 0 0 1 24 50" fill="none" stroke="#a86be0" stroke-width="2.4"/><path d="M70 42 L76 50 L82 42 M30 58 L24 50 L18 58" fill="none" stroke="${AB}" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="#d9455f"/>`,
+});
 /* ===========================================================
    手描きアイコン（絵文字のかわり）。24x24・真鍮の線＋墨のぬり
 =========================================================== */
@@ -1789,11 +1852,11 @@ function face(id,o={}){
   const kws=(u?u.kw:(c.kw||[])).map(k=>`<span class="kw">${KW[k]}</span>`).join("");
   const rr=typeof RARITY!=="undefined"&&RARITY[id];
   return `<div class="cf t-${c.k}${c.boss?" boss":""}${c.tr==="Mythos"?" myth":""}${FOEIDS.has(id)?" foe":""}${rr?" r"+rr:""}${o.zoom?" zoom":""}">${rr&&rr!=="C"?`<i class="gem" style="--g:${RAR[rr].col}"></i>`:""}
-    <div class="cf-cost"><b>${c.c}</b>${c.san?`<i>S${c.san}</i>`:""}${c.req?`<i class="rq">Mk${c.req}</i>`:""}</div>
-    <div class="cf-art">${ART[id]?artSvg(id):`<span>${c.i}</span><i class="tn"></i>`}${o.mini&&!o.zoom?`<div class="cf-mini">${(u?u.kw:(c.kw||[])).length?`<b>${(u?u.kw:(c.kw||[])).map(k=>KW[k]).join(" · ")}</b> `:""}${(c.t||"").replace(new RegExp("^("+Object.values(KW).join("|")+")[。・.]?\\s*"),"").replace(new RegExp("^("+Object.values(KW).join("|")+")[。・.]?\\s*"),"")||"No effect"}</div>`:kws?`<div class="kws">${kws}</div>`:""}</div>
+    <div class="cf-cost"><b class="${o.cost!=null&&o.cost<c.c?"cdown":""}">${o.cost!=null?o.cost:c.c}</b>${c.san?`<i>S${c.san}</i>`:""}${c.req?`<i class="rq">Mk${c.req}</i>`:""}</div>
+    <div class="cf-art">${ART[id]?artSvg(id):`<span>${c.i}</span><i class="tn"></i>`}${o.mini&&!o.zoom?`<div class="cf-mini">${(u?u.kw:(c.kw||[])).length?`<b>${(u?u.kw:(c.kw||[])).map(k=>KW[k]).join(" · ")}</b> `:""}${c.cb||c.w||c.cm||c.am?'<em class="cbb">◆Synergy</em>':""}${((c.t||"").split("◆")[0].replace(/。$/,"").replace(new RegExp("^("+Object.values(KW).join("|")+")[。・.]?\\s*$"),"")||(c.t||"").split("◆")[1]||"").replace(new RegExp("^("+Object.values(KW).join("|")+")[。・.]?\\s*"),"").replace(new RegExp("^("+Object.values(KW).join("|")+")[。・.]?\\s*"),"")||"No effect"}</div>`:kws?`<div class="kws">${kws}</div>`:""}</div>
     <div class="cf-name">${c.n}</div>
-    ${o.zoom?`<div class="cf-tr">${c.k==="u"?"Unit":"Spell"}${c.tr?" · "+c.tr:""}</div><div class="cf-text">${c.t||"(no effect)"}${c.san?`<br><span class="sancost">Costs SAN when played: ${c.san}</span>`:""}${c.req?`<br><span class="sancost rqt">Needs ${c.req} summoning marks (gain them by sacrifices and summoning rites; they are spent)</span>`:""}</div>`:""}
-    ${c.k==="u"?(u?`<div class="cf-stats"><span class="atk ${buff?"buff":""}">${a}</span><span class="hpv ${h<u.mh?"dmg":""}">${h}</span></div>`:`<div class="cf-stats dice"><span class="atk">${c.ad.replace("1D","D")}</span><span class="hpv">${c.hd.replace("1D","D")}</span></div>`):`<div class="cf-stats sp"><span>Spell</span></div>`}
+    ${o.zoom?`<div class="cf-tr">${c.k==="u"?"Unit":c.k==="t"?"Trap":"Spell"}${c.tr?" · "+c.tr:""}</div><div class="cf-text">${(c.t||"(no effect)").replace(/◆(.*)$/,(m,x)=>`<br><span class="cbt">◆${x}</span>`)}${c.san?`<br><span class="sancost">Costs SAN when played: ${c.san}</span>`:""}${c.req?`<br><span class="sancost rqt">Needs ${c.req} summoning marks (gain them by sacrifices and summoning rites; they are spent)</span>`:""}</div>`:""}
+    ${c.k==="u"?(u?`<div class="cf-stats"><span class="atk ${buff?"buff":""}">${a}</span><span class="hpv ${h<u.mh?"dmg":""}">${h}</span></div>`:`<div class="cf-stats dice"><span class="atk">${c.ad.replace("1D","D")}</span><span class="hpv">${c.hd.replace("1D","D")}</span></div>`):`<div class="cf-stats sp"><span>${c.k==="t"?"Trap":"Spell"}</span></div>`}
   </div>`;
 }
 function unitHTML(u,mine){
@@ -1813,7 +1876,7 @@ function leader(p,mine){
       <div class="lname">${p.name}${lvl(p)?` <span class="awk lv${lvl(p)}">${LV[lvl(p)].i}${LV[lvl(p)].n}</span>`:""}</div>
       <div class="sanrow"><span class="sl">SAN</span><span class="sbar"><i style="width:${p.san/p.smax*100}%"></i><b style="left:${MAD(p)[0]/p.smax*100}%"></b><b class="b2" style="left:${MAD(p)[1]/p.smax*100}%"></b></span><span class="sv">${p.san}</span></div>
       ${lvl(p)?`<div class="madbon">${LV[1].t.split("/")[0]}${lvl(p)===2?" · each turn +1 card · +1 MP · SAN -1":""}</div>`:""}
-      <div class="mprow"><span class="sl">MP</span><span class="orbs">${mpOrbs(p)}</span><span class="sv">${p.mp}/${p.maxmp}</span></div>${mine?`<div class="lk">🍀 Luck ${p.luck}${p.mark?`　<span class="mk">⛧ Summoning marks ${p.mark}</span>`:""}</div>`:p.mark?`<div class="lk"><span class="mk">⛧ Summoning marks ${p.mark}</span></div>`:""}
+      <div class="mprow"><span class="sl">MP</span><span class="orbs">${mpOrbs(p)}</span><span class="sv">${p.mp}/${p.maxmp}</span></div>${(p.traps||[]).length?`<div class="trs">${p.traps.map(id=>mine?`<span class="trc" onclick="peek('${id}')">⚠ ${C[id].n}</span>`:`<span class="trc hid">⚠ Face-down card</span>`).join("")}</div>`:""}${mine?`<div class="lk">🍀 Luck ${p.luck}${p.mark?`　<span class="mk">⛧ Summoning marks ${p.mark}</span>`:""}</div>`:p.mark?`<div class="lk"><span class="mk">⛧ Summoning marks ${p.mark}</span></div>`:""}
     </div>
     ${mine?`<div class="dk">Deck<b>${p.deck.length}</b><span class="gv" onclick="showGrave()">Discard<b>${p.grave.length}</b></span></div>`:`<div class="dk">Hand<b>${p.hand.length}</b>Deck<b>${p.deck.length}</b></div>`}
   </div>`;
@@ -1850,8 +1913,8 @@ function zoom(){
 }
 function showGrave(){snd.click();S.mode="grave";S.sel=null;render()}
 function hand(){const h=S.me.hand,n=h.length;const W=Math.min(560,window.innerWidth)-50;const ov=n>1?Math.max(10,(96*n-W)/(n-1)):0;
-  return `<div class="hand">${h.map((id,i)=>{const ok=myTurn()&&playable(S.me,id);const rot=n>1?(i-(n-1)/2)*Math.min(5,30/n):0;
-    return `<div class="hc ${ok?"ok":""}" data-h="${i}" style="--r:${rot}deg;--y:${Math.abs(rot)*.9}px;--ml:${-ov}px;z-index:${i+1}" onclick="tapHand(${i})">${face(id,{mini:1})}</div>`}).join("")}</div>`}
+  return `<div class="hand">${h.map((id,i)=>{const ok=myTurn()&&playable(S.me,id);const cbr=ok&&C[id].cb&&C[id].k!=="t"&&C[id].cb.ok(S.me);const rot=n>1?(i-(n-1)/2)*Math.min(5,30/n):0;
+    return `<div class="hc ${ok?"ok":""} ${cbr?"cbr":""}" data-h="${i}" style="--r:${rot}deg;--y:${Math.abs(rot)*.9}px;--ml:${-ov}px;z-index:${i+1}" onclick="tapHand(${i})">${face(id,{mini:1,cost:costOf(S.me,C[id])})}</div>`}).join("")}</div>`}
 function render(){try{if(typeof BGM!=="undefined"&&BGM.on&&snd.ctx&&!FAST)BGM.play(autoMood())}catch(e){}render0()}
 function render0(){
   const app=$("#app");
