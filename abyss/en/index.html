@@ -775,6 +775,8 @@ function titleHTML(){return `${topbar()}<div class="title"><div class="sig">${SI
     <b>■ 🌀Madness Awakened</b> (SAN 20 or less): all units get<b>Attack +1</b>. “While Madness Awakened” cards get stronger<br><b>■ 🌑Abyssal Resonance</b> (SAN 10 or less): also each turn<b>+1 card · +1 MP</b>. But SAN -1 every turn<br>
     <b>■ Skills</b>　 Differ by occupation. Once per turn. Tap for details<br>
     <b>■ Ambush</b>: can attack the turn it’s played　<b>■ Guard</b>: while a Guard is present, it must be defeated first<br>
+    <b>■ Terror</b>: when this unit attacks the enemy leader, it reduces their <span class="p">SAN</span> by (attack + 2) instead of HP (common on Heretic Priest cards)<br>
+    <b>■ Summoning marks</b>: god cards (marked “Mk2” etc. at the top left) can only be played after you gather marks through <b>Sacrifice</b> and <b>Summoning Rite</b>. Playing one spends the marks. The enemy cult also gathers marks through rituals to summon its gods<br>
     <b>■ 🎲Dice</b>　Units<b> roll their Attack and HP when played</b> (higher cost = bigger dice). All max = 🌟Critical (+1/+1); all 1s = 💀Fumble (terrified, can’t attack for a turn). Reroll with 🍀Luck<br>
     <b>■ 🪙Clue Coins</b>　 Win: 40 (+10 if you win in Abyssal Resonance). Lose: 15. A pack costs 50 coins</div></div>`}
 function shopHTML(){const owned=POOL.filter(x=>SAVE.col[x]).length;
