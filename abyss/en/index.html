@@ -413,7 +413,9 @@ body{background:#030405;font-family:"Hiragino Mincho ProN","Yu Mincho","Hiragino
 .tokubody{font-size:13px;line-height:1.7}.tokubody p{margin:6px 0}.tokubody b{color:var(--brass)}
 .pki .sigsvg{width:90px;height:90px}
 .title h1{font-size:clamp(26px,7.5vw,42px)!important;letter-spacing:.06em!important;line-height:1.15}
+html.emb,html.emb body{height:100%;overflow:hidden}html.emb #app{height:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}html.emb .game{min-height:100%}
 </style>
+<script>try{if(window.self!==window.top)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script>
 </head>
 <body>
 <div id="app"></div>
@@ -1221,7 +1223,7 @@ function stChoices(N){return N.ch.filter(c=>(!c.roll||c.roll.cls===ST.cl)&&(!c.n
 function stChoose(i){const N=STORIES[ST.sid].nodes[ST.node],c=stChoices(N)[i];snd.click();ST.after=null;let pre="";let ok;
   if(c.roll){const pc=rollPct(c.roll),r=1+(Math.random()*100|0);ok=r<=pc;pre=`🎲 ${c.roll.n} roll ${r}/${pc}　${ok?(r<=5?"Critical!":"Success!"):(r>=96?"Fumble…":"Failed…")}\n`;snd.dice()}
   ST.res=pre+c.fx(ST,ok);if(!ST.after)ST.after=c.go;SAVE.sto=ST;save();render()}
-function stNext(){const go=ST.after||STORIES[ST.sid].nodes[ST.node].go;ST.res=null;ST.after=null;ST.node=go;const N=STORIES[ST.sid].nodes[go];if(N.auto)N.auto(ST);SAVE.sto=ST;save();render();window.scrollTo(0,0)}
+function stNext(){const go=ST.after||STORIES[ST.sid].nodes[ST.node].go;ST.res=null;ST.after=null;ST.node=go;const N=STORIES[ST.sid].nodes[go];if(N.auto)N.auto(ST);SAVE.sto=ST;save();render();window.scrollTo(0,0);const a=document.getElementById("app");if(a)a.scrollTop=0}
 function stBattle(){const N=STORIES[ST.sid].nodes[ST.node],B=N.battle,cl=ST.cl,K=CLASSES[cl],P=playerOpts(cl);CL=cl;SCREEN="game";
   SKILLS.me=buildSk(cl,P.lv||{});const D=DIFF[SAVE.diff||"normal"];const bu=D.op.bonusU||{a:0,h:0};
   const dk=SAVE.decks[cl]&&SAVE.decks[cl].length===30?SAVE.decks[cl]:K.deck;
