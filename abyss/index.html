@@ -669,7 +669,7 @@ const CARDCL={friends:"det",assist:"arc",porter:"arc",guide:"arc",prof:"arc",mum
  acolyte:"occ",cat:"occ",dreamer:"occ",byakhee:"occ",shambler:"occ",eibon:"occ",binding:"occ",trap:"occ"};
 const POOL=Object.keys(RARITY).filter(x=>!["rlyeh","spawn","awaken"].includes(x));
 const maxCopy=id=>RARITY[id]==="M"?1:3;
-const canUse=(cl,id)=>!CARDCL[id]||CARDCL[id]===cl;
+const canUse=(cl,id)=>true; // どの職業でも、すべてのカードが使える
 const PACK_COST=50,PACK_N=4,DUP_COIN={C:3,R:6,E:15,M:40};
 const KEY="abyss_call_save_v1";
 let SAVE=null,MEMSAVE=null,SCREEN="title",PK=null,DKCL="det";
@@ -739,7 +739,7 @@ function deckHTML(){const cl=DKCL,d=SAVE.decks[cl],cnt={};d.forEach(x=>cnt[x]=(c
   return `${topbar()}<div class="scr"><div class="scrh"><button class="btn sm" onclick="SCREEN='title';render()">← もどる</button><b>🃏 デッキをつくる</b></div>
    <div class="tabs">${Object.entries(CLASSES).map(([k,c])=>`<button class="tab ${k===cl?"on":""}" style="--c:${c.col}" onclick="DKCL='${k}';render()">${c.i}${c.n}</button>`).join("")}</div>
    <div class="dkst ${d.length===30?"ok":""}">デッキ <b>${d.length}</b> / 30 ${d.length===30?"✅":"（30枚ちょうどにしてね）"}<button class="btn sm" onclick="resetDeck()">はじめのデッキにもどす</button></div>
-   <div class="pinfo" style="text-align:left">30枚ちょうど・同じカードは3枚まで（🌟神話レアは1枚）。名前をタップするとカードが大きく見えるよ。職業専用カードは、その職業でしか使えないよ</div><div class="dl">${list.map(x=>{const c=C[x],n=cnt[x]||0,mx=Math.min(maxCopy(x),SAVE.col[x]);return `<div class="dr" style="--rc:${RAR[RARITY[x]].col}">
+   <div class="pinfo" style="text-align:left">30枚ちょうど・同じカードは3枚まで（🌟神話レアは1枚）。名前をタップするとカードが大きく見えるよ。カードは、どの職業でも使えるよ</div><div class="dl">${list.map(x=>{const c=C[x],n=cnt[x]||0,mx=Math.min(maxCopy(x),SAVE.col[x]);return `<div class="dr" style="--rc:${RAR[RARITY[x]].col}">
      <span class="dc">${c.c}${c.san?`<i>正${c.san}</i>`:""}</span><span class="di">${c.i}</span><span class="dn" onclick="peek('${x}')">${c.n}<small>${RAR[RARITY[x]].i} ${c.k==="u"?c.a+"/"+c.h:"スペル"}・${c.t}</small></span>
      <span class="dq"><button onclick="dk('${x}',-1)" ${n?"":"disabled"}>−</button><b>${n}</b><button onclick="dk('${x}',1)" ${n<mx&&d.length<30?"":"disabled"}>＋</button><small>持${SAVE.col[x]}</small></span></div>`}).join("")}</div></div>
    ${PK&&PK.peek?`<div class="zw" onclick="PK.peek=null;render()"><div class="zb">${face(PK.peek,{zoom:1})}</div></div>`:""}`}
@@ -1109,6 +1109,145 @@ Object.assign(ART,{
 const artSvg=(id,cls="sv")=>ART[id]?`<svg viewBox="0 0 100 100" class="${cls}">${ART[id]}</svg>`:"";
 const FACE_ART={"🕵️":"det","🧑‍🏫":"arc","🩺":"doc","🔮":"occ","🐙":"cultist","🧑‍🤝‍🧑":"cultist","🐟":"hybrid","🐋":"dagon","🫧":"shog","🦂":"migo","🌈":"vamp"};
 
+/* ===========================================================
+   手描きアイコン（絵文字のかわり）。24x24・真鍮の線＋墨のぬり
+=========================================================== */
+const IK="#e2c07a",ID="#17110b",IR="#b8343c",IT="#3fd0b0",IP="#a86be0",IB="#efe3c8",IU="#4aa8ff";
+const ICO={
+coin:`<circle cx="12" cy="12" r="8.5" fill="${ID}"/><circle cx="12" cy="12" r="6"/><path d="M8.5 12q3.5-3.5 7 0q-3.5 3.5-7 0z"/><circle cx="12" cy="12" r="1.1" fill="${IK}"/>`,
+pouch:`<path d="M8 7h8l-1.5 2.5Q20 12 19 17q-1 3.5-7 3.5T5 17q-1-5 4.5-7.5z" fill="${ID}"/><path d="M8 7l1.5 2.5h5"/><path d="M10 14.5q2-1.5 4 0q-2 1.5-4 0z"/>`,
+dice:`<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="${ID}"/><path d="M4 7.5L12 12l8-4.5M12 12v9"/><circle cx="12" cy="7.3" r="1" fill="${IK}"/><circle cx="7.6" cy="12.2" r="1" fill="${IK}"/><circle cx="16.4" cy="15" r="1" fill="${IK}"/><circle cx="16.4" cy="11" r="1" fill="${IK}"/>`,
+brain:`<path d="M12 5.5Q9 3 6.5 5.5Q3.5 6 4 9.5Q2.5 12 4.5 14Q4 17.5 7.5 18Q9.5 20.5 12 18.5Q14.5 20.5 16.5 18Q20 17.5 19.5 14Q21.5 12 20 9.5Q20.5 6 17.5 5.5Q15 3 12 5.5z" fill="${ID}"/><path d="M12 5.5v13M8 8.5q2 1 1.5 3M7 13.5q2-.5 3 1M16 8.5q-2 1-1.5 3M17 13.5q-2-.5-3 1"/>`,
+spiral:`<path d="M12 12.5q0-1.5 1.5-1.2q2 .5 1.5 2.7q-.6 2.8-3.7 2.5q-4-.5-3.8-4.5q.3-4.5 5-4.8q5.5-.2 6.3 5q.6 6-5.3 7.6q-7 1.6-9.3-4.8" fill="none"/>`,
+candle:`<path d="M12 3q2.5 3 0 5.5q-2.5-2.5 0-5.5z" fill="${IK}"/><rect x="9" y="9" width="6" height="10" rx="1" fill="${IB}" stroke="${IK}"/><path d="M6 20h12" stroke-width="2"/><path d="M12 8.5v1.5"/>`,
+moon:`<path d="M15 3.5A8.5 8.5 0 1 0 20.5 15A6.8 6.8 0 0 1 15 3.5z" fill="${ID}"/><circle cx="9" cy="12" r="1" fill="${IK}"/><circle cx="12" cy="16" r=".8" fill="${IK}"/>`,
+darkmoon:`<circle cx="12" cy="12" r="8" fill="${ID}"/><path d="M12 4a8 8 0 0 1 0 16" stroke="${IP}"/><circle cx="12" cy="12" r="8"/><path d="M8 9l.6.6M9 15l.6.4M14 11l.6.5" stroke="${IP}"/>`,
+drop:`<path d="M12 3.5Q18.5 11 18.5 14.5A6.5 6.5 0 0 1 5.5 14.5Q5.5 11 12 3.5z" fill="${IR}" stroke="${IK}"/><path d="M9 14.5q0 2.5 2.5 3" stroke="${IB}"/>`,
+eye:`<path d="M2.5 12Q12 3 21.5 12Q12 21 2.5 12z" fill="${ID}"/><circle cx="12" cy="12" r="3.6" fill="${IR}" stroke="${IK}"/><circle cx="12" cy="12" r="1.4" fill="${ID}" stroke="none"/><path d="M5 8.5L3.5 6.5M12 6V3.5M19 8.5l1.5-2"/>`,
+card:`<rect x="6" y="3.5" width="12" height="17" rx="1.5" fill="${ID}"/><rect x="8.3" y="6" width="7.4" height="8" fill="none" stroke-width="1"/><path d="M12 7.5l1.5 2.5L12 12.5 10.5 10z" fill="${IK}"/><path d="M8.5 17h7"/>`,
+pack:`<rect x="4" y="5" width="11" height="15" rx="1.4" fill="${ID}" transform="rotate(-8 9 12)"/><rect x="9" y="4" width="11" height="15.5" rx="1.4" fill="${ID}"/><path d="M14.5 7.5l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="${IK}"/>`,
+box:`<path d="M3.5 8.5L12 4.5l8.5 4v9L12 21.5 3.5 17.5z" fill="${ID}"/><path d="M3.5 8.5L12 12.5l8.5-4M12 12.5v9M7.8 6.5l8.5 4"/>`,
+gift:`<rect x="4" y="9" width="16" height="11" rx="1" fill="${ID}"/><rect x="3" y="7" width="18" height="3.5" fill="${ID}"/><path d="M12 7v13" stroke="${IR}" stroke-width="2"/><path d="M12 7Q8 2.5 7 5.5T12 7Q16 2.5 17 5.5T12 7"/>`,
+clover:`<g fill="${ID}" stroke="${IT}"><circle cx="9" cy="9" r="3.4"/><circle cx="15" cy="9" r="3.4"/><circle cx="9" cy="15" r="3.4"/><circle cx="15" cy="15" r="3.4"/></g><path d="M12 12q3 4 1 9" stroke="${IT}"/><circle cx="12" cy="12" r="1.2" fill="${IT}" stroke="none"/>`,
+star:`<path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.3l6.3-.7z" fill="${ID}"/><circle cx="12" cy="12" r="1.5" fill="${IK}"/>`,
+gstar:`<path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.3l6.3-.7z" fill="${IK}" stroke="${IB}"/><path d="M12 7v7M8.8 10.5h6.4" stroke="${ID}"/>`,
+skull:`<path d="M12 3.5q7 0 7 7q0 3-2 4.5v3h-2.2v-2h-1.6v2h-2.4v-2H9.2v2H7v-3q-2-1.5-2-4.5q0-7 7-7z" fill="${IB}" stroke="${IK}"/><circle cx="9.3" cy="10.5" r="1.8" fill="${ID}" stroke="none"/><circle cx="14.7" cy="10.5" r="1.8" fill="${ID}" stroke="none"/><path d="M12 12.5l-.9 1.6h1.8z" fill="${ID}" stroke="none"/>`,
+cap:`<path d="M2.5 9.5L12 5l9.5 4.5L12 14z" fill="${ID}"/><path d="M6.5 11.5v4q5.5 3 11 0v-4"/><path d="M20 10.3v5"/><circle cx="20" cy="16.3" r="1" fill="${IK}"/>`,
+octo:`<path d="M12 3.5q6 0 6 6.5q0 2.5-2 3.5q1.5 3 4 3.5q-3 1.5-5-1.5q-.5 3 1 5q-3-.5-3.5-4q-.5 3.5-3.5 4q1.5-2 1-5q-2 3-5 1.5q2.5-.5 4-3.5q-2-1-2-3.5q0-6.5 6-6.5z" fill="${ID}"/><circle cx="9.8" cy="9.5" r="1.2" fill="${IT}" stroke="none"/><circle cx="14.2" cy="9.5" r="1.2" fill="${IT}" stroke="none"/>`,
+map:`<path d="M3.5 6l5.5-2 6 2 5.5-2v14l-5.5 2-6-2-5.5 2z" fill="${ID}"/><path d="M9 4v14M15 6v14"/><path d="M5.5 14l2-2.5 3 1.5 3-3.5" stroke="${IR}" stroke-dasharray="1.6 1.4"/><path d="M17 9l1.5 1.5M18.5 9L17 10.5" stroke="${IR}"/>`,
+scroll:`<path d="M6.5 4h11a2 2 0 0 1 0 4h-1v10.5a2 2 0 0 1-2 2h-10a2 2 0 0 1 0-4h1V6a2 2 0 0 1 1-2z" fill="${IB}" stroke="${IK}"/><path d="M8.5 9h5M8.5 12h5M8.5 15h4" stroke="${ID}"/>`,
+book:`<path d="M12 6.5Q8 4 3 4.5v13q5-.5 9 2q4-2.5 9-2v-13q-5-.5-9 2z" fill="${ID}"/><path d="M12 6.5v13M5.5 8q2.5 0 4.5 1M5.5 11q2.5 0 4.5 1M18.5 8q-2.5 0-4.5 1M18.5 11q-2.5 0-4.5 1"/>`,
+books:`<rect x="3.5" y="5" width="4" height="15" fill="${ID}"/><rect x="8" y="3.5" width="4" height="16.5" fill="${IR}" stroke="${IK}"/><path d="M13 6.3l3.8-1 3.7 14-3.8 1z" fill="${ID}"/><path d="M3.5 8h4M8 7h4M3.5 17h4M8 16.5h4"/>`,
+tome:`<rect x="5" y="3.5" width="14" height="17" rx="1" fill="${IR}" stroke="${IK}"/><path d="M7 3.5v17" stroke="${ID}"/><circle cx="13" cy="11" r="3" fill="none"/><path d="M13 8v6M10 11h6"/>`,
+swords:`<path d="M4 4l11 11M20 4L9 15" stroke-width="2"/><path d="M13 17l4-4M11 17l-4-4M15 19l1.5-1.5M9 19l-1.5-1.5"/><circle cx="17.5" cy="18.5" r="1.2" fill="${IK}"/><circle cx="6.5" cy="18.5" r="1.2" fill="${IK}"/>`,
+dagger:`<path d="M15.5 3.5L19 4.5 18 8 9.5 16.5 7 14z" fill="${IB}" stroke="${IK}"/><path d="M5 12l7 7M7.5 16.5l-3.5 3.5" stroke-width="2"/>`,
+knife:`<path d="M20 4Q12 7 8 14l2 2q6.5-4 10-12z" fill="${IB}" stroke="${IK}"/><path d="M8 14l-4 4.5 1.5 1.5L10 16" fill="${ID}" stroke-width="1.8"/>`,
+gun:`<path d="M3 8h16l1 3h-8l-1 2h-3l-2 7H3.5l2-7H3z" fill="${ID}"/><path d="M11 11q0 3 2 3h1" fill="none"/><path d="M19 8V6.5"/>`,
+bow:`<path d="M7 3Q19 12 7 21" fill="none" stroke-width="1.8"/><path d="M7 3v18" stroke-width=".9"/><path d="M4 12h16M17.5 9.5L20 12l-2.5 2.5"/><path d="M4 12l-1-1.5M4 12l-1 1.5"/>`,
+target:`<circle cx="12" cy="12" r="8.5" fill="${ID}"/><circle cx="12" cy="12" r="5.5" stroke="${IR}"/><circle cx="12" cy="12" r="2.2" fill="${IR}" stroke="none"/><path d="M12 12l8-8M17.5 3.5H20.5V6.5"/>`,
+heart:`<path d="M12 20Q3 13.5 3.5 8.5Q4.5 4 8.5 4.5Q11 5 12 7.5Q13 5 15.5 4.5Q19.5 4 20.5 8.5Q21 13.5 12 20z" fill="${IR}" stroke="${IK}"/><path d="M7 8q.5-1.5 2-1.5" stroke="${IB}"/>`,
+bandage:`<rect x="3" y="8.5" width="18" height="7" rx="3.5" fill="${IB}" stroke="${IK}" transform="rotate(-35 12 12)"/><rect x="9" y="9" width="6" height="6" fill="${ID}" transform="rotate(-35 12 12)"/><circle cx="11" cy="12" r=".5" fill="${IK}"/><circle cx="13" cy="12" r=".5" fill="${IK}"/>`,
+syringe:`<path d="M16 3.5l4.5 4.5M18.2 5.8l-2.6 2.6M15 6L7 14l3 3 8-8z" fill="${ID}"/><path d="M7 14l-3.5 3.5M9.5 11.5l1.5 1.5M11.5 9.5l1.5 1.5"/><path d="M10 17l-1.5-1.5" stroke="${IR}"/>`,
+pill:`<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" fill="${IB}" stroke="${IK}" transform="rotate(-40 12 12)"/><path d="M12 12h0" /><path d="M9.6 9.3l4.8 5.4" stroke="${IK}"/><path d="M12.3 15.3l4-3.5" stroke="${IR}" stroke-width="2.6" stroke-linecap="butt" opacity=".9"/>`,
+flask:`<path d="M9.5 3.5h5M10.5 3.5v5L5 18.5q-1 2 1.5 2h11q2.5 0 1.5-2L13.5 8.5v-5" fill="${ID}"/><path d="M7.5 14.5h9l2 4.5H5.5z" fill="${IT}" stroke="none" opacity=".85"/><circle cx="11" cy="17" r=".8" fill="${ID}" stroke="none"/><circle cx="14" cy="16" r=".6" fill="${ID}" stroke="none"/>`,
+stetho:`<path d="M6 3.5v5a4.5 4.5 0 0 0 9 0v-5" fill="none"/><path d="M10.5 13v2.5a4 4 0 0 0 8 0V13" fill="none"/><circle cx="18.5" cy="11" r="2.2" fill="${ID}"/><path d="M5 3.5h2M14 3.5h2"/>`,
+xray:`<rect x="4" y="3" width="16" height="18" rx="1" fill="${ID}"/><path d="M12 5.5v13M8.5 8q3.5 1 7 0M8 11q4 1 8 0M8.5 14q3.5 1 7 0" stroke="${IU}"/>`,
+caduceus:`<path d="M12 3v18" stroke-width="1.8"/><path d="M9 6.5q3 1.5 6 0M9 6.5l-3-1.5M15 6.5l3-1.5"/><path d="M15 9.5q-6 2 0 4.5t0 4.5M9 9.5q6 2 0 4.5t0 4.5" stroke="${IT}"/>`,
+lens:`<circle cx="10" cy="10" r="6" fill="${ID}"/><circle cx="10" cy="10" r="3.5" stroke="${IB}" opacity=".5"/><path d="M14.5 14.5l6 6" stroke-width="2.6"/><path d="M7.5 8.3q1-1.6 2.8-1.8" stroke="${IB}"/>`,
+key:`<circle cx="7" cy="12" r="4" fill="${ID}"/><circle cx="7" cy="12" r="1.5"/><path d="M11 12h10M17 12v3M20 12v2.5"/>`,
+lock:`<rect x="5" y="10.5" width="14" height="10" rx="1.5" fill="${ID}"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15" r="1.4" fill="${IK}"/><path d="M12 16v2"/>`,
+unlock:`<rect x="5" y="10.5" width="14" height="10" rx="1.5" fill="${ID}"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/><circle cx="12" cy="15" r="1.4" fill="${IT}" stroke="${IT}"/><path d="M12 16v2" stroke="${IT}"/>`,
+check:`<circle cx="12" cy="12" r="8.5" fill="${ID}"/><path d="M7.5 12.3l3 3 6-6.5" stroke="${IT}" stroke-width="2"/>`,
+quest:`<circle cx="12" cy="12" r="8.5" fill="${ID}"/><path d="M9.3 9.5q0-3 2.7-3t2.7 2.7q0 1.6-1.8 2.5T12 14" stroke-width="1.8"/><circle cx="12" cy="17" r="1.1" fill="${IK}"/>`,
+warn:`<path d="M12 3.5l9.5 16.5h-19z" fill="${ID}"/><path d="M12 9.5v5" stroke="${IR}" stroke-width="2"/><circle cx="12" cy="17.3" r="1.1" fill="${IR}" stroke="none"/>`,
+mail:`<rect x="3" y="6" width="18" height="12.5" rx="1" fill="${IB}" stroke="${IK}"/><path d="M3.5 6.5L12 13l8.5-6.5" stroke="${ID}"/><circle cx="12" cy="14.5" r="1.6" fill="${IR}" stroke="none"/>`,
+gear:`<path d="M12 2.8l1.6 2.6 3-.8.6 3 2.8 1.2-1.4 2.7 1.4 2.7-2.8 1.2-.6 3-3-.8L12 21.2l-1.6-2.6-3 .8-.6-3L4 15.2l1.4-2.7L4 9.8l2.8-1.2.6-3 3 .8z" fill="${ID}"/><circle cx="12" cy="12" r="3"/>`,
+note:`<path d="M9 17.5V5.5l10-2v12" fill="none"/><ellipse cx="7" cy="17.5" rx="2.6" ry="2" fill="${IK}"/><ellipse cx="17" cy="15.5" rx="2.6" ry="2" fill="${IK}"/><path d="M9 9l10-2"/>`,
+mute:`<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="${ID}"/><path d="M15.5 9l5 6M20.5 9l-5 6" stroke="${IR}"/>`,
+bell:`<path d="M12 3.5a1.3 1.3 0 0 1 1.3 1.3Q18 6 18 11.5V16l2 2H4l2-2v-4.5Q6 6 10.7 4.8A1.3 1.3 0 0 1 12 3.5z" fill="${ID}"/><path d="M10 19.5a2 2 0 0 0 4 0"/>`,
+flag:`<path d="M5 21V3.5" stroke-width="1.8"/><path d="M5 4.5q4-2 7 0t7 0v9q-4 2-7 0t-7 0z" fill="${IB}" stroke="${IK}"/>`,
+shield:`<path d="M12 3l8 3v5.5q0 6-8 9.5q-8-3.5-8-9.5V6z" fill="${ID}"/><path d="M12 6.3v11.5M7 9.5h10" stroke="${IT}"/>`,
+tomb:`<path d="M6 21V9a6 6 0 0 1 12 0v12z" fill="${ID}"/><path d="M12 9v6M9.5 11.5h5"/><path d="M3.5 21h17" stroke-width="1.8"/>`,
+bin:`<path d="M6 7h12l-1 13.5H7z" fill="${ID}"/><path d="M4 7h16M9.5 7V4.5h5V7M10 10v7.5M14 10v7.5"/>`,
+fire:`<path d="M12 21q-6.5 0-6.5-6Q5.5 10 10 6q0 3 2 4q.5-4 3.5-7q-.5 4 2 6.5q1 1.5 1 5.5q0 6-6.5 6z" fill="${IR}" stroke="${IK}"/><path d="M12 21q-3 0-3-3q0-2.5 3-4.5q3 2 3 4.5q0 3-3 3z" fill="${IK}" stroke="none"/>`,
+cup:`<path d="M4.5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z" fill="${ID}"/><path d="M16.5 10.5h1.5a2.3 2.3 0 0 1 0 4.6h-2M3 21h16"/><path d="M8.5 7q-1-1.5 0-3M12 7q-1-1.5 0-3" stroke="${IB}" opacity=".7"/>`,
+bed:`<path d="M3 19V7M3 15h18v4M21 15v-3.5Q21 10 19 10h-8v5" fill="none"/><rect x="11" y="10" width="10" height="5" fill="${ID}" stroke="none"/><path d="M11 15v-5h8q2 0 2 1.5V15"/><ellipse cx="7" cy="12.5" rx="2.5" ry="1.6" fill="${IB}" stroke="${IK}"/>`,
+hook:`<path d="M5 3.5q4 4 7 4" fill="none"/><path d="M12 7.5v8.5a3 3 0 0 1-6 0v-1.5l2 1.5" fill="none" stroke-width="1.8"/><path d="M12 7.5L20 3" stroke-width="1"/><ellipse cx="16.5" cy="17.5" rx="3.5" ry="1.6" fill="${IT}" stroke="none"/><path d="M20 17.5l1.5-1.2v2.4z" fill="${IT}" stroke="none"/>`,
+salt:`<path d="M8 8.5h8l1 12H7z" fill="${IB}" stroke="${IK}"/><path d="M8 8.5q0-4.5 4-4.5t4 4.5" fill="${ID}"/><circle cx="10.5" cy="6.5" r=".5" fill="${IK}"/><circle cx="13.5" cy="6.5" r=".5" fill="${IK}"/><path d="M9 13h6" stroke="${ID}"/>`,
+lamp:`<path d="M9 7.5h6l1.5 3v8a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-8z" fill="${ID}"/><path d="M10 3.5h4v4h-4zM12 2v1.5"/><circle cx="12" cy="14" r="2.5" fill="${IK}" stroke="none" opacity=".9"/><path d="M7.5 11h9"/>`,
+trophy:`<path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="${IK}" stroke="${IK}"/><path d="M7 5.5H4.5q0 4 3 4.5M17 5.5h2.5q0 4-3 4.5M12 14v3.5M8 20.5h8M9 17.5h6v3H9z" fill="none"/>`,
+crown:`<path d="M3.5 18l-1-10 5 4L12 5l4.5 7 5-4-1 10z" fill="${IK}" stroke="${IK}"/><path d="M3.5 18h17v2.5h-17z" fill="${ID}"/><circle cx="12" cy="13.5" r="1.4" fill="${IR}" stroke="none"/>`,
+up:`<path d="M12 4l7 8h-4.5v8h-5v-8H5z" fill="${ID}"/>`,
+down:`<path d="M12 20l7-8h-4.5V4h-5v8H5z" fill="${ID}"/>`,
+tri:`<path d="M7 5l11 7-11 7z" fill="${IK}"/>`,
+globe:`<circle cx="12" cy="12" r="8.5" fill="${ID}"/><path d="M3.5 12h17M12 3.5q-5 8.5 0 17q5-8.5 0-17M5 7.5h14M5 16.5h14"/>`,
+tree:`<path d="M12 21v-6.5M12 15l-3-2.5M12 16.5l3.5-3" stroke-width="1.8"/><path d="M12 2.5q4 0 5 3.5q3.5 1 2.5 4.5q.5 3.5-4 3.5h-7q-4.5 0-4-3.5q-1-3.5 2.5-4.5Q8 2.5 12 2.5z" fill="${ID}" stroke="${IT}"/><path d="M8 21h8"/>`,
+person:`<circle cx="12" cy="6" r="3" fill="${ID}"/><path d="M7 21v-6.5Q7 10 12 10t5 4.5V21" fill="${ID}"/><path d="M12 13v8"/>`,
+walk:`<circle cx="13" cy="5" r="2.4" fill="${ID}"/><path d="M12.5 8.5l-2 6 3 3v4M10.5 14.5L8 21M12 9l3.5 3h3M12 9l-4 2.5-1 3" fill="none" stroke-width="1.8"/>`,
+run:`<circle cx="15" cy="4.8" r="2.4" fill="${ID}"/><path d="M14 8.5l-3.5 5 4 2.5-1.5 5M10.5 13.5L6.5 16H4M14 8.5l4 3.5h2.5M14 8.5L9.5 9 7 12" fill="none" stroke-width="1.8"/>`,
+pray:`<path d="M12 3q-1.5 3-3.5 7.5L6 13l-2 7h4l1.5-4L12 12.5M12 3q1.5 3 3.5 7.5L18 13l2 7h-4l-1.5-4L12 12.5z" fill="${ID}"/><path d="M12 3v9.5"/>`,
+bow2:`<circle cx="7" cy="9" r="2.4" fill="${ID}"/><path d="M9 10.5q5 0 7 2.5l1 8M10.5 11v2q0 2.5 2.5 3l-1 5M14 13l3.5-3" fill="none" stroke-width="1.8"/>`,
+hide:`<circle cx="12" cy="12" r="8.5" fill="${ID}"/><path d="M6.5 11q5.5-4 11 0M6.5 11q5.5 4 11 0" stroke="${IB}"/><path d="M5 18L19 6" stroke="${IR}" stroke-width="1.8"/>`,
+pack2:`<path d="M7 8q0-4 5-4t5 4" fill="none"/><rect x="5" y="8" width="14" height="13" rx="2.5" fill="${ID}"/><path d="M5 13h14M10 13v2.5h4V13"/>`,
+compass:`<circle cx="12" cy="12" r="8.5" fill="${ID}"/><path d="M12 5.5l2 6.5-2 6.5-2-6.5z" fill="${IR}" stroke="none"/><path d="M12 12l2-.0" /><path d="M12 5.5l2 6.5h-4z" fill="${IB}" stroke="none"/><circle cx="12" cy="12" r="1" fill="${IK}"/>`,
+pick:`<path d="M3.5 8Q12 1.5 20.5 8Q12 5 3.5 8z" fill="${IB}" stroke="${IK}"/><path d="M12 5.5L11 21" stroke-width="2"/>`,
+beads:`<circle cx="12" cy="11" r="6.5" fill="none" stroke-dasharray=".1 2.3" stroke-width="2.6"/><path d="M12 17.5v2.5"/><path d="M10.5 20h3l-1.5 2z" fill="${IK}"/>`,
+orb:`<circle cx="12" cy="10.5" r="6.5" fill="${IP}" stroke="${IK}" opacity=".95"/><path d="M9 8q1.5-2 3.5-2" stroke="${IB}"/><path d="M6 21l2-4h8l2 4z" fill="${ID}"/>`,
+temple:`<path d="M3 8.5L12 4l9 4.5z" fill="${ID}"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8" stroke-width="1.8"/><path d="M3 20.5h18M4 8.5h16"/>`,
+rope:`<path d="M5 21Q9 16 7 12t2-8.5L18 3" fill="none" stroke-width="1.8"/><path d="M18 3l2.5 2.5M18 3l-.5 3.3" /><path d="M6.5 16l2 1M7.5 12.5l2 .2M8.5 8.5l2-.5" stroke="${IB}" opacity=".7"/>`,
+ear:`<path d="M8 9a5 5 0 0 1 10 0q0 3-2.5 5T13 18.5Q12 21 9.5 20.5" fill="none" stroke-width="1.8"/><path d="M11 10a2 2 0 0 1 4 0q0 1.5-2 2.5"/><path d="M4 8q-1.5 4 0 8M6.5 9.5q-1 2.5 0 5" stroke="${IT}"/>`,
+zzz:`<path d="M4 9h5l-5 6h5M11 5h4l-4 5h4M16 13h4l-4 5h4" stroke="${IU}" stroke-width="1.6" fill="none"/>`,
+speak:`<path d="M5 20v-4Q3 14 3 11q0-6 6-6.5q5 0 6 4.5l1.5 3h-1.5v3q0 2-2 2h-2v3" fill="${ID}"/><path d="M18 8q1.5 2 0 4M20.5 6q3 4 0 8" stroke="${IT}"/>`,
+gem:`<path d="M6 4h12l3.5 5.5L12 21 2.5 9.5z" fill="${IP}" stroke="${IK}"/><path d="M2.5 9.5h19M9 4l-1.5 5.5L12 21M15 4l1.5 5.5L12 21" stroke="${IB}" stroke-width=".9"/>`,
+hglass:`<path d="M6 3.5h12M6 20.5h12" stroke-width="1.8"/><path d="M7 3.5q0 6 5 8.5q-5 2.5-5 8.5h10q0-6-5-8.5q5-2.5 5-8.5z" fill="${ID}"/><path d="M9.5 18.5h5l-2.5-3z" fill="${IK}" stroke="none"/>`,
+glass:`<path d="M6 5h12l-1.5 14h-9z" fill="${ID}"/><path d="M7 11h10l-.8 7.5H7.8z" fill="${IK}" stroke="none" opacity=".8"/>`,
+chair:`<path d="M7 3.5v17M17 12v8.5M7 12h10v-1.5H7M7 15h10" stroke-width="1.8"/><path d="M7 4.5h3v6H7z" fill="${ID}"/>`,
+shop:`<path d="M4 9.5V20h16V9.5" fill="${ID}"/><path d="M3 9.5L5 4h14l2 5.5q-1.5 2-3 0q-1.5 2-3 0q-1.5 2-3 0q-1.5 2-3 0q-1.5 2-3 0q-1.5 2-3 0z" fill="${IR}" stroke="${IK}"/><path d="M9.5 20v-5h5v5"/>`,
+hotel:`<rect x="5" y="3.5" width="14" height="17" fill="${ID}"/><path d="M8 7h2M14 7h2M8 10.5h2M14 10.5h2M8 14h2M14 14h2"/><path d="M10.5 20.5v-3.5h3v3.5M3 20.5h18"/>`,
+house:`<path d="M3.5 11.5L12 4l8.5 7.5M6 10v10.5h12V10" fill="${ID}"/><path d="M9.5 20.5v-5h3v5M14 13l2.5 2M15.5 12.5l1 3" stroke="${IB}" opacity=".7"/>`,
+station:`<path d="M3 20.5h18M4.5 9h15L12 4z" fill="${ID}"/><rect x="5.5" y="9" width="13" height="11.5" fill="${ID}"/><circle cx="12" cy="13.5" r="2.5" fill="${IB}" stroke="${IK}"/><path d="M12 12v1.5l1 .7" stroke="${ID}"/>`,
+bus:`<rect x="3.5" y="5" width="17" height="12" rx="2" fill="${ID}"/><path d="M3.5 11h17M6 7.5h5v3.5M13 7.5h5v3.5"/><circle cx="7.5" cy="18.5" r="1.8" fill="${IK}"/><circle cx="16.5" cy="18.5" r="1.8" fill="${IK}"/>`,
+rails:`<path d="M8.5 3L5 21M15.5 3L19 21" stroke-width="1.6"/><path d="M8 6h8M7 10h10M6 14.5h12M5.2 19h13.6" stroke="${IB}" opacity=".8"/>`,
+mirror:`<ellipse cx="12" cy="10" rx="6" ry="7.5" fill="${ID}" stroke-width="2"/><path d="M9 7q1.5-2 3-2M8.5 11q0-1.5.5-2.5" stroke="${IB}"/><path d="M12 17.5v3.5M8.5 21h7"/><circle cx="12" cy="11" r="1.3" fill="${IT}" stroke="none" opacity=".8"/>`,
+mount:`<path d="M2 20l6.5-11 3 4.5L15.5 5 22 20z" fill="${ID}"/><path d="M13.5 8.5l2-3.5 2 3.5-1-.5-1 1-1-1z" fill="${IB}" stroke="none"/><path d="M6 14.5l1.5 1 1-1.5" stroke="${IB}"/>`,
+news:`<rect x="3.5" y="5" width="15" height="14.5" fill="${IB}" stroke="${IK}"/><path d="M18.5 8.5h2v9a2 2 0 0 1-2 2" fill="none"/><path d="M6 8h10M6 11h4.5M6 14h4.5M6 17h10" stroke="${ID}"/><rect x="12" y="10.5" width="4" height="4" fill="${ID}" stroke="none"/>`,
+dot:`<circle cx="12" cy="12" r="6" fill="var(--dc)" stroke="${IK}"/><circle cx="10" cy="10" r="1.6" fill="${IB}" stroke="none" opacity=".6"/>`,
+sigil:`<circle cx="12" cy="12" r="8.5" fill="${ID}"/><path d="M12 4.5l4.4 13.5L5 9.7h14L7.6 18z" fill="none" stroke-width="1.2"/><circle cx="12" cy="12" r="1.3" fill="${IR}" stroke="none"/>`,
+coat:`<circle cx="12" cy="5" r="2.6" fill="${ID}"/><path d="M8 3.5h8l-1-1.5H9z" fill="${IK}"/><path d="M7.5 9.5L12 8l4.5 1.5 1.5 11.5H6z" fill="${ID}"/><path d="M12 8l-1 13M12 8l1.5 4.5" /><path d="M4 22l1-2M20 22l-1-2M6 18l-1 2M18 18l1 2" stroke="${IU}" opacity=".7"/>`,
+zombie:`<circle cx="11" cy="5.5" r="2.6" fill="${ID}"/><path d="M8 10q3-1.5 5 0l1.5 5-2 6M9 11l-1 4 -1.5 6M13 10.5h6M13 12.5h6" fill="none" stroke-width="1.8"/>`,
+};
+// 絵文字 → アイコン名
+const EMO={"🪙":"coin","💰":"pouch","🎲":"dice","🧠":"brain","🌀":"spiral","🕯":"candle","🌙":"moon","🌑":"darkmoon","🩸":"drop","👁":"eye","🃏":"card","🎰":"pack","📦":"box","🎁":"gift","🍀":"clover","⭐":"star","🌟":"gstar","💀":"skull","🎓":"cap","🐙":"octo","🗺":"map","📜":"scroll","📖":"book","📚":"books","📕":"tome","⚔":"swords","🗡":"dagger","🔪":"knife","🔫":"gun","🏹":"bow","🎯":"target","❤":"heart","🩹":"bandage","💉":"syringe","💊":"pill","🧪":"flask","🩺":"stetho","🩻":"xray","⚕":"caduceus","🔎":"lens","🔍":"lens","🗝":"key","🔒":"lock","🔓":"unlock","✅":"check","❓":"quest","⚠":"warn","✉":"mail","📬":"mail","⚙":"gear","🎵":"note","🔇":"mute","🔔":"bell","🏳":"flag","🛡":"shield","🪦":"tomb","🗑":"bin","🔥":"fire","🫖":"cup","🛏":"bed","🎣":"hook","🧂":"salt","🔦":"lamp","🏆":"trophy","👑":"crown","⬆":"up","⬇":"down","▶":"tri","🌐":"globe","🌳":"tree","🧍":"person","🚶":"walk","🏃":"run","🙏":"pray","🙇":"bow2","🙈":"hide","🎒":"pack2","🧭":"compass","⛏":"pick","📿":"beads","🔮":"orb","🏛":"temple","🧗":"rope","👂":"ear","💤":"zzz","🗣":"speak","💎":"gem","⏳":"hglass","🥃":"glass","🪑":"chair","🏪":"shop","🏨":"hotel","🏚":"house","🚉":"station","🚌":"bus","🛤":"rails","🪞":"mirror","🏔":"mount","📰":"news","🧥":"coat","🧟":"zombie","⚪":"dot:#9aa7a3","🔵":"dot:#4aa8ff","🟣":"dot:#c46bff","⬛":"dot:#111"};
+const icoSvg=(k,cls="ei")=>{let col="";if(k.startsWith("dot:")){col=k.slice(4);k="dot"}return `<svg viewBox="0 0 24 24" class="${cls}" style="${col?"--dc:"+col:""}" aria-hidden="true"><g fill="none" stroke="${IK}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICO[k]||ICO.sigil}</g></svg>`};
+// 絵文字1こ分（ZWJつなぎ・異体字セレクタこみ）
+const EMO_RE=/(?:[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\u23E9-\u23FA\u231A\u231B\u25B6\u25C0\u2B50](?:\uFE0F)?(?:\u200D(?:[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF])(?:\uFE0F)?)*)/gu;
+let EMO_ART=null;
+function emoHTML(e){
+  const base=e.replace(/\uFE0F/g,"");
+  if(!EMO_ART){EMO_ART={};try{for(const k in C){const i=(C[k].i||"").replace(/\uFE0F/g,"");if(i&&ART[k]&&!EMO_ART[i])EMO_ART[i]=k}for(const k in FACE_ART)EMO_ART[k.replace(/\uFE0F/g,"")]=FACE_ART[k]}catch(_){}}
+  if(EMO_ART[base]&&!EMO[base])return artSvg(EMO_ART[base],"ei ea");
+  if(EMO[base])return icoSvg(EMO[base]);
+  const first=[...base][0];if(EMO[first])return icoSvg(EMO[first]);
+  if(EMO_ART[first])return artSvg(EMO_ART[first],"ei ea");
+  return icoSvg("sigil");
+}
+const EMO_SKIP=new Set(["SCRIPT","STYLE","TEXTAREA","OPTION","TITLE","INPUT","svg","SVG"]);
+function deEmoji(root){
+  if(!root)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;if(!p||EMO_SKIP.has(p.nodeName)||p.closest&&p.closest("svg,textarea"))return NodeFilter.FILTER_REJECT;EMO_RE.lastIndex=0;return EMO_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+  const L=[];while(w.nextNode())L.push(w.currentNode);
+  for(const n of L){EMO_RE.lastIndex=0;const s=n.nodeValue;let h="",i=0,m;const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+    while((m=EMO_RE.exec(s))){h+=esc(s.slice(i,m.index))+emoHTML(m[0]);i=m.index+m[0].length}
+    h+=esc(s.slice(i));const sp=document.createElement("span");sp.className="eiw";sp.innerHTML=h;n.parentNode.replaceChild(sp,n)}
+}
+(function(){
+  const st=document.createElement("style");st.textContent=`.ei{width:1.2em;height:1.2em;vertical-align:-.25em;display:inline-block;flex:none}.ei.ea{border-radius:3px;background:#0b0a08}.eiw{display:contents}`;document.head.appendChild(st);
+  let busy=false;
+  const run=()=>{busy=true;try{deEmoji(document.body)}finally{busy=false}};
+  const mo=new MutationObserver(()=>{if(!busy)run()});
+  const go=()=>{run();mo.observe(document.body,{childList:true,subtree:true,characterData:true})};
+  if(document.body)go();else document.addEventListener("DOMContentLoaded",go);
+})();
 // ===== ストーリーの挿絵（手描きSVG・木版画ふう） =====
 const SK_="#0b0a08",SB_="#efe3c4",SG_="#ffd76a";
 const sky=(moon=1,x=128,y=18)=>`${moon?`<circle cx="${x}" cy="${y}" r="10" fill="${SB_}" opacity=".9"/><circle cx="${x}" cy="${y}" r="16" fill="${SB_}" opacity=".12"/>`:""}${[[14,10],[40,6],[70,14],[96,8],[150,30],[20,30]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r=".7" fill="${SB_}"/>`).join("")}`;
